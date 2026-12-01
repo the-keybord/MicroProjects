@@ -91,25 +91,25 @@ class ShopTak {
         return [
             {
                 id: 'item_animal',
-                title: 'Animal',
+                title: 'Mini figurină',
                 price: 2,
                 image_url: 'assets/products/animal.jpg'
             },
             {
                 id: 'item_hexagon',
-                title: 'Hexagon',
+                title: 'Breloc hexagon',
                 price: 4,
                 image_url: 'assets/products/hexagon.jpg'
             },
             {
                 id: 'item_christmas_tree',
-                title: 'Christmas Tree',
+                title: 'Brad spiralat',
                 price: 6,
                 image_url: 'assets/products/christmas-tree.jpg'
             },
             {
                 id: 'item_robot',
-                title: 'Robot',
+                title: 'Robot clicker',
                 price: 8,
                 image_url: 'assets/products/robot.jpg'
             },
@@ -133,7 +133,7 @@ class ShopTak {
                     price: Number(item.price),
                     image_url: item.image ? window.shoptakPB.getFileUrl('shoptak_products', item.id, item.image) : (item.image_url || '')
                 }));
-                localStorage.setItem('shoptak_minimal_prods_v2', JSON.stringify(this.products));
+                localStorage.setItem('shoptak_minimal_prods_v3', JSON.stringify(this.products));
                 this.renderGallery();
                 this.renderAdminTable();
                 return;
@@ -142,7 +142,7 @@ class ShopTak {
             // Local fallback
         }
 
-        const rawCached = localStorage.getItem('shoptak_minimal_prods_v2');
+        const rawCached = localStorage.getItem('shoptak_minimal_prods_v3');
         if (rawCached) {
             try {
                 const parsed = JSON.parse(rawCached);
@@ -163,7 +163,7 @@ class ShopTak {
             this.products = this.getDefaultProducts();
         }
 
-        localStorage.setItem('shoptak_minimal_prods_v2', JSON.stringify(this.products));
+        localStorage.setItem('shoptak_minimal_prods_v3', JSON.stringify(this.products));
         this.renderGallery();
         this.renderAdminTable();
     }
@@ -288,7 +288,7 @@ class ShopTak {
         document.getElementById('btn-restore-defaults')?.addEventListener('click', () => {
             if (confirm('Reset catalogue to the 5 default products?')) {
                 this.products = this.getDefaultProducts();
-                localStorage.setItem('shoptak_minimal_prods_v2', JSON.stringify(this.products));
+                localStorage.setItem('shoptak_minimal_prods_v3', JSON.stringify(this.products));
                 this.renderGallery();
                 this.renderAdminTable();
             }
@@ -577,7 +577,7 @@ class ShopTak {
         // Keep sorted by price
         this.products.sort((a, b) => a.price - b.price);
 
-        localStorage.setItem('shoptak_minimal_prods_v2', JSON.stringify(this.products));
+        localStorage.setItem('shoptak_minimal_prods_v3', JSON.stringify(this.products));
         this.currentImageBlob = null;
         this.renderGallery();
         this.renderAdminTable();
@@ -587,7 +587,7 @@ class ShopTak {
     async deleteProduct(id) {
         if (!confirm('Remove this product?')) return;
         this.products = this.products.filter(p => p.id !== id);
-        localStorage.setItem('shoptak_minimal_prods_v2', JSON.stringify(this.products));
+        localStorage.setItem('shoptak_minimal_prods_v3', JSON.stringify(this.products));
         try {
             await window.shoptakPB.deleteRecord('shoptak_products', id);
         } catch {
