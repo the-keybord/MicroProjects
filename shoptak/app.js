@@ -91,33 +91,63 @@ class ShopTak {
         return [
             {
                 id: 'item_animal',
-                title: 'Mini figurină',
+                title: 'Mini figurină (2.5cm)',
                 price: 2,
                 image_url: 'assets/products/animal.jpg'
             },
             {
                 id: 'item_hexagon',
-                title: 'Breloc hexagon',
+                title: 'Breloc hexagon (4cm)',
                 price: 4,
                 image_url: 'assets/products/hexagon.jpg'
             },
             {
                 id: 'item_christmas_tree',
-                title: 'Brad spiralat',
+                title: 'Brad spiralat (6cm)',
                 price: 6,
                 image_url: 'assets/products/christmas-tree.jpg'
             },
             {
                 id: 'item_robot',
-                title: 'Robot clicker',
+                title: 'Robot clicker (5cm)',
                 price: 8,
                 image_url: 'assets/products/robot.jpg'
             },
             {
                 id: 'item_infinity_cube',
-                title: 'Infinity Cube',
+                title: 'Infinity Cube (8cm)',
                 price: 12,
                 image_url: 'assets/products/infinity-cube.jpg'
+            },
+            {
+                id: 'item_coming_16',
+                title: 'Urmează...',
+                price: 16,
+                image_url: 'assets/products/coming-soon.jpg'
+            },
+            {
+                id: 'item_coming_24',
+                title: 'Urmează...',
+                price: 24,
+                image_url: 'assets/products/coming-soon.jpg'
+            },
+            {
+                id: 'item_coming_32',
+                title: 'Urmează...',
+                price: 32,
+                image_url: 'assets/products/coming-soon.jpg'
+            },
+            {
+                id: 'item_coming_64',
+                title: 'Urmează...',
+                price: 64,
+                image_url: 'assets/products/coming-soon.jpg'
+            },
+            {
+                id: 'item_coming_96',
+                title: 'Urmează...',
+                price: 96,
+                image_url: 'assets/products/coming-soon.jpg'
             }
         ];
     }
@@ -133,7 +163,7 @@ class ShopTak {
                     price: Number(item.price),
                     image_url: item.image ? window.shoptakPB.getFileUrl('shoptak_products', item.id, item.image) : (item.image_url || '')
                 }));
-                localStorage.setItem('shoptak_minimal_prods_v3', JSON.stringify(this.products));
+                localStorage.setItem('shoptak_minimal_prods_v5', JSON.stringify(this.products));
                 this.renderGallery();
                 this.renderAdminTable();
                 return;
@@ -142,7 +172,7 @@ class ShopTak {
             // Local fallback
         }
 
-        const rawCached = localStorage.getItem('shoptak_minimal_prods_v3');
+        const rawCached = localStorage.getItem('shoptak_minimal_prods_v5');
         if (rawCached) {
             try {
                 const parsed = JSON.parse(rawCached);
@@ -163,7 +193,7 @@ class ShopTak {
             this.products = this.getDefaultProducts();
         }
 
-        localStorage.setItem('shoptak_minimal_prods_v3', JSON.stringify(this.products));
+        localStorage.setItem('shoptak_minimal_prods_v5', JSON.stringify(this.products));
         this.renderGallery();
         this.renderAdminTable();
     }
@@ -286,9 +316,9 @@ class ShopTak {
 
         // Restore defaults
         document.getElementById('btn-restore-defaults')?.addEventListener('click', () => {
-            if (confirm('Reset catalogue to the 5 default products?')) {
+            if (confirm('Reset catalogue to the 10 default products?')) {
                 this.products = this.getDefaultProducts();
-                localStorage.setItem('shoptak_minimal_prods_v3', JSON.stringify(this.products));
+                localStorage.setItem('shoptak_minimal_prods_v5', JSON.stringify(this.products));
                 this.renderGallery();
                 this.renderAdminTable();
             }
@@ -429,7 +459,7 @@ class ShopTak {
         if (!tbody) return;
 
         if (!this.products || this.products.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; padding: 2rem; color: #64748b;">No products in catalogue yet. Click "+ Add Product" or "Reset to 5 Products".</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; padding: 2rem; color: #64748b;">No products in catalogue yet. Click "+ Add Product" or "Reset to 10 Products".</td></tr>`;
             return;
         }
 
@@ -577,7 +607,7 @@ class ShopTak {
         // Keep sorted by price
         this.products.sort((a, b) => a.price - b.price);
 
-        localStorage.setItem('shoptak_minimal_prods_v3', JSON.stringify(this.products));
+        localStorage.setItem('shoptak_minimal_prods_v5', JSON.stringify(this.products));
         this.currentImageBlob = null;
         this.renderGallery();
         this.renderAdminTable();
@@ -587,7 +617,7 @@ class ShopTak {
     async deleteProduct(id) {
         if (!confirm('Remove this product?')) return;
         this.products = this.products.filter(p => p.id !== id);
-        localStorage.setItem('shoptak_minimal_prods_v3', JSON.stringify(this.products));
+        localStorage.setItem('shoptak_minimal_prods_v5', JSON.stringify(this.products));
         try {
             await window.shoptakPB.deleteRecord('shoptak_products', id);
         } catch {
