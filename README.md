@@ -8,6 +8,7 @@ The `main` branch intentionally contains only repository-level documentation and
 
 | Branch | Description |
 | :--- | :--- |
+| [`bankingSim`](../../tree/bankingSim) | Banking simulator micro-project (initial concept pending) |
 | [`BibliotecaDiscurs`](../../tree/BibliotecaDiscurs) | Speech notes, cheat sheet, presentation prompts, and Hasdeu event context |
 | [`RFcolor`](../../tree/RFcolor) | Alliance Roster web/PHP app with PocketBase (`RFALL_*`) |
 | [`Scans`](../../tree/Scans) | Scanned document PDFs, transcriptions, and Russian translations (`page_001`–`page_048`) |
