@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Transaction Data Editor & Mobile Preview</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://rsms.me/" />
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'InterVariable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: #1e242b;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Phone screen uses full InterVariable with cv02 (open 4) and cv09 (flat-top 3) */
+    #phone-screen {
+      font-family: 'InterVariable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-feature-settings: "cv02" 1, "cv09" 1;
+    }
+
+    /* Subtle dot-grid studio backdrop for the right preview pane */
+    .preview-backdrop {
+      background-color: #e8edf2;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Realistic smartphone outer bezel */
+    .phone-bezel {
+      background: #14171c;
+      padding: 10px;
+      border-radius: 46px;
+      box-shadow:
+        0 30px 70px rgba(15, 23, 42, 0.24),
+        0 8px 24px rgba(15, 23, 42, 0.14),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.12);
+      transform-origin: center center;
+      transition: transform 0.15s ease-out;
+    }
+
+    /* Hero gradient matching the screenshot's left-to-right slate-blue to dark charcoal */
+    .hero-gradient {
+      background:
+        radial-gradient(ellipse 90% 55% at 22% 72%, rgba(132, 162, 182, 0.16) 0%, transparent 65%),
+        linear-gradient(108deg, #4b6376 0%, #445a6d 34%, #384b5b 68%, #2b3a47 100%);
+    }
+
+    /* Orange installments promo banner gradient (richer orange left -> golden orange right) */
+    .promo-gradient {
+      background: linear-gradient(94deg, #e8842c 0%, #ef9c36 52%, #f9b537 100%);
+      box-shadow: 0 8px 22px rgba(235, 140, 42, 0.26);
+    }
+
+    /* Soft card shadows inside the mobile screen */
+    .mobile-card {
+      background-color: #ffffff;
+      box-shadow: 0 4px 24px rgba(20, 32, 54, 0.045);
+    }
+
+    /* Smooth accordion for expandable Details */
+    .details-accordion {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.26s ease-out;
+    }
+    .details-accordion.open {
+      grid-template-rows: 1fr;
+    }
+    .details-accordion > div {
+      overflow: hidden;
+    }
+
+    /* In-phone bottom sheet modal */
+    .sheet-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .sheet-panel {
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sheet-backdrop.open .sheet-panel {
+      transform: translateY(0);
+    }
+
+    /* Subtle custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-[#f8fafc] min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row">
+
+  <!-- =========================================================
+       LEFT SIDE: TRANSACTION DATA EDITOR PANEL (~440px)
+       ========================================================= -->
+  <aside class="w-full lg:w-[440px] xl:w-[460px] shrink-0 bg-[#f8fafc] border-b lg:border-b-0 lg:border-r border-slate-200/90 flex flex-col lg:h-screen z-20">
+
+    <!-- Sticky Editor Header -->
+    <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200 px-5 py-3.5 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <h1 class="text-[15px] font-bold text-slate-900 tracking-tight truncate">Transaction Data Editor</h1>
+        <p class="text-[11px] text-slate-500">Live edits sync to phone &amp; localStorage</p>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-copy-json" type="button"
+          class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-white hover:bg-slate-700 active:scale-[0.98] transition">
+          Copy JSON
+        </button>
+        <button id="btn-toggle-json" type="button"
+          class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition">
+          JSON
+        </button>
+        <button id="btn-reset" type="button"
+          class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white text-rose-600 border border-rose-200 hover:bg-rose-50 transition">
+          Reset
+        </button>
+      </div>
+    </header>
+
+    <!-- Toggleable Raw JSON Drawer -->
+    <div id="json-drawer" class="hidden border-b border-slate-200 bg-slate-900 p-4 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Live JSON State</span>
+        <div class="flex items-center gap-2">
+          <button id="btn-apply-json" type="button"
+            class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-500 text-white hover:bg-emerald-600 transition">
+            Apply JSON
+          </button>
+          <button id="btn-close-json" type="button" class="text-slate-400 hover:text-white text-xs px-1">✕</button>
+        </div>
+      </div>
+      <textarea id="json-textarea" spellcheck="false" rows="12"
+        class="w-full font-mono text-[11.5px] leading-relaxed bg-slate-950 text-emerald-300 rounded-xl p-3 border border-slate-800 focus:outline-none focus:border-emerald-500"></textarea>
+    </div>
+
+    <!-- Scrollable List of Grouped Inputs -->
+    <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+
+      <!-- SECTION 1: HEADER & AMOUNT -->
+      <section class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3">
+        <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">1. Header &amp; Amount</h2>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Screen Title</label>
+            <input data-bind="header.title" type="text"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Date</label>
+            <input data-bind="header.date" type="text"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Time</label>
+            <input data-bind="header.time" type="text"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
+          </div>
+          <div class="col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Status</label>
+            <select data-bind="header.status"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100">
+              <option value="Pending">Pending</option>
+              <option value="Completed">Completed</option>
+              <option value="Declined">Declined</option>
+              <option value="Refunded">Refunded</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Amount</label>
+            <input data-bind="header.amount" type="text"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 font-medium focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Currency</label>
+            <input data-bind="header.currency" type="text"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
+          </div>
+          <div class="col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Balance Label</label>
+            <input data-bind="header.balanceLabel" type="text"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Balance After</label>
+            <input data-bind="header.balanceAfter" type="text"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Split Bill Button</label>
+            <input data-bind="header.splitBillText" type="text"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: MERCHANT & ACCOUNT -->
+      <section class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3">
+        <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">2. Merchant &amp; Account</h2>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Merchant Name</label>
+            <input data-bind="merchant.name" type="text"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Source Label</label>
+            <input data-bind="merchant.sourceLabel" type="text"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Card Last 4 Digits</label>
+            <input data-bind="merchant.cardLast4" type="text" maxlength="4"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
+          </div>
+          <div class="col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Category</label>
+            <input id="editor-category-input" data-bind="merchant.category" type="text" list="category-suggestions"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
+            <datalist id="category-suggestions">
+              <option value="Miscellaneous"></option>
+              <option value="Shopping"></option>
+              <option value="Food & Dining"></option>
+              <option value="Transport"></option>
+              <option value="Subscriptions"></option>
+              <option value="Utilities"></option>
+            </datalist>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: EXPANDABLE DETAILS -->
+      <section class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">3. Expandable Details</h2>
+          <span class="text-[10.5px] text-slate-400">Shown on "Details ⌄"</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="col-span-2">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <div class="flex items-center gap-1.5">
+                <label for="editor-txid-input" class="block text-xs font-medium text-slate-600">Transaction ID</label>
+                <span id="txid-auto-badge"
+                  class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  Auto-randomized
+                </span>
+              </div>
+              <label class="inline-flex items-center gap-1 text-[11px] text-slate-500 cursor-pointer select-none"
+                title="Automatically randomize last digits on key field edits">
+                <input data-bind="details.autoRandomizeId" type="checkbox" class="rounded border-slate-300 accent-slate-900" />
+                <span>Auto</span>
+              </label>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input id="editor-txid-input" data-bind="details.transactionId" type="text"
+                class="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-mono text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
+              <button id="btn-randomize-txid" type="button" title="Randomize last digits"
+                aria-label="Randomize Transaction ID last digits"
+                class="shrink-0 p-1.5 rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 active:scale-95 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Payment Method</label>
+            <input data-bind="details.paymentMethod" type="text"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Merchant Location</label>
+            <input data-bind="details.location" type="text"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Auth Code</label>
+            <input data-bind="details.authCode" type="text"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
+          </div>
+          <div class="col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Fee</label>
+            <input data-bind="details.fee" type="text"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: PROMO BANNER & ACTIONS -->
+      <section class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">4. Promo Banner &amp; Actions</h2>
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer select-none">
+            <input data-bind="promo.visible" type="checkbox" class="rounded border-slate-300 accent-slate-900" />
+            <span>Show Banner</span>
+          </label>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Promo Title</label>
+            <input data-bind="promo.title" type="text"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
+          </div>
+          <div class="col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Promo Subtitle</label>
+            <textarea data-bind="promo.subtitle" rows="2"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Action 1 Label</label>
+            <input data-bind="actions.action1Label" type="text"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Action 2 Label</label>
+            <input data-bind="actions.action2Label" type="text"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: PHONE STATUS BAR -->
+      <section class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">5. Phone Status Bar</h2>
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer select-none">
+            <input data-bind="device.showStatusBar" type="checkbox" class="rounded border-slate-300 accent-slate-900" />
+            <span>Show Status Bar</span>
+          </label>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Status Bar Time</label>
+            <input data-bind="device.statusBarTime" type="text"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Battery %</label>
+            <input data-bind="device.battery" type="number" min="1" max="100"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </aside>
+
+  <!-- =========================================================
+       RIGHT SIDE: LIVE MOBILE PHONE PREVIEW
+       ========================================================= -->
+  <main id="preview-stage" class="preview-backdrop flex-1 flex items-center justify-center p-6 lg:p-8 lg:h-screen lg:overflow-hidden">
+
+    <!-- Auto-Scaled Realistic Smartphone Frame -->
+    <div id="phone-bezel" class="phone-bezel shrink-0">
+      <div id="phone-screen"
+        class="relative w-[390px] h-[866px] rounded-[36px] bg-[#f7f8fb] overflow-hidden flex flex-col select-none">
+
+        <!-- 1. ANDROID STATUS BAR -->
+        <div id="ui-status-bar" class="bg-[#fafafa] px-6 pt-4 pb-3 flex items-center justify-between text-[#111318] z-20 shrink-0">
+          <!-- Left: Time & Notification Icons -->
+          <div class="flex items-center gap-2.5">
+            <span id="ui-status-time" class="text-[13.5px] font-semibold tracking-tight leading-none">11:04</span>
+            <!-- Incognito icon -->
+            <svg class="w-3.5 h-3.5 text-[#111318]" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 3.5a3 3 0 00-2.9 2.25l-.6 2.25h7l-.6-2.25A3 3 0 0012 3.5zm-7.5 6h15v1.6h-15V9.5zm4.25 3.75a2.65 2.65 0 110 5.3 2.65 2.65 0 010-5.3zm6.5 0a2.65 2.65 0 110 5.3 2.65 2.65 0 010-5.3zm-3.25 1.9a1.2 1.2 0 00-1.15.85h2.3a1.2 1.2 0 00-1.15-.85z"/>
+            </svg>
+            <!-- M mail icon -->
+            <svg class="w-3.5 h-3.5 text-[#111318]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3.5 18.5V6l8.5 6.2L20.5 6v12.5" />
+            </svg>
+            <!-- Sparkle icon -->
+            <svg class="w-3.5 h-3.5 text-[#111318]" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2.5c.6 5.2 2.3 6.9 7.5 7.5-5.2.6-6.9 2.3-7.5 7.5-.6-5.2-2.3-6.9-7.5-7.5 5.2-.6 6.9-2.3 7.5-7.5z" />
+            </svg>
+            <!-- Check-circle icon -->
+            <svg class="w-3.5 h-3.5 text-[#111318]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.2 12a8.2 8.2 0 11-2.4-5.8" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.2l2.2 2.2 7-7" />
+            </svg>
+          </div>
+
+          <!-- Right: Dual-SIM Signal Bars, Wi-Fi, Battery Pill -->
+          <div class="flex items-center gap-2">
+            <!-- Dual-SIM dotted signal indicator -->
+            <svg class="w-4 h-3.5 text-[#111318]" viewBox="0 0 20 16" fill="currentColor">
+              <rect x="1" y="7" width="2.2" height="3.5" rx="0.8" />
+              <rect x="5" y="5.5" width="2.2" height="5" rx="0.8" />
+              <rect x="9" y="3.5" width="2.2" height="7" rx="0.8" />
+              <rect x="13" y="1.5" width="2.2" height="9" rx="0.8" opacity="0.28" />
+              <circle cx="2.1" cy="13.2" r="1.1" />
+              <circle cx="6.1" cy="13.2" r="1.1" />
+              <circle cx="10.1" cy="13.2" r="1.1" />
+              <circle cx="14.1" cy="13.2" r="1.1" opacity="0.28" />
+            </svg>
+            <!-- Wi-Fi icon -->
+            <svg class="w-[15px] h-[15px] text-[#111318]" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 18.2a1.65 1.65 0 100 3.3 1.65 1.65 0 000-3.3zm-4.7-2.6a6.7 6.7 0 019.4 0l1.5-1.5a8.8 8.8 0 00-12.4 0l1.5 1.5zm-3.1-3.1a11 11 0 0115.6 0l1.5-1.5a13.2 13.2 0 00-18.6 0l1.5 1.5z"/>
+            </svg>
+            <!-- Battery pill -->
+            <div class="flex items-center">
+              <div class="bg-[#181a1f] text-white text-[10px] font-bold leading-none px-[5.5px] py-[2.5px] rounded-[4.5px] min-w-[24px] text-center tracking-tight">
+                <span id="ui-battery">54</span>
+              </div>
+              <div class="w-[2px] h-[5.5px] bg-[#181a1f]/55 rounded-r-sm ml-[1.5px]"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scrollable Screen Content -->
+        <div class="flex-1 overflow-y-auto flex flex-col bg-[#f7f8fb]">
+
+          <!-- 2. DARK SLATE-BLUE CURVED HERO HEADER -->
+          <div class="relative hero-gradient text-white pt-4 pb-[94px] px-5 overflow-hidden shrink-0">
+            <!-- Subtle abstract sweeping light curves matching the screenshot -->
+            <svg class="pointer-events-none absolute inset-0 w-full h-full opacity-[0.07]" viewBox="0 0 390 340" preserveAspectRatio="none">
+              <path d="M-40,145 Q170,120 430,220 L430,340 L-40,340 Z" fill="#ffffff" />
+              <path d="M-20,255 Q190,170 420,105 L420,205 Q190,255 -20,315 Z" fill="#ffffff" opacity="0.65" />
+            </svg>
+
+            <!-- Top Nav Bar -->
+            <div class="relative z-10 flex items-center justify-between mb-[22px]">
+              <button id="btn-back" type="button" aria-label="Back"
+                class="w-9 h-9 -ml-2 rounded-full flex items-center justify-center hover:bg-white/10 active:bg-white/20 transition">
+                <svg class="w-[20px] h-[20px] text-white/95" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5.5m0 0l6-6m-6 6l6 6" />
+                </svg>
+              </button>
+              <h2 id="ui-screen-title" class="text-[14.5px] font-medium tracking-[-0.01em] text-white">Details</h2>
+              <div class="w-9"></div>
+            </div>
+
+            <!-- Metadata Row: Date • Time | [Icon] Status -->
+            <div class="relative z-10 flex items-center justify-center gap-2 text-[13.5px] font-normal text-white/[0.86] mb-3.5">
+              <div class="flex items-center gap-1.5">
+                <span id="ui-date">03.12.2026</span>
+                <span class="opacity-85 text-[11px]">•</span>
+                <span id="ui-time">14:04</span>
+              </div>
+              <span class="w-[1px] h-[13px] bg-white/55 mx-0.5"></span>
+              <div class="flex items-center gap-1.5">
+                <span id="ui-status-icon" class="inline-flex items-center"></span>
+                <span id="ui-status-text">Pending</span>
+              </div>
+            </div>
+
+            <!-- Amount Row -->
+            <div class="relative z-10 flex items-baseline justify-center gap-1.5 mb-3">
+              <span id="ui-amount" class="text-[31px] font-semibold tracking-[-0.02em] leading-none text-white">403.00</span>
+              <span id="ui-currency" class="text-[22px] font-normal tracking-[-0.01em] leading-none text-white/[0.92]">MDL</span>
+            </div>
+
+            <!-- Balance Subtitle -->
+            <div class="relative z-10 text-center text-[13.5px] font-normal text-white/80 mb-[22px]">
+              <span id="ui-balance-label">Balance after transaction:</span>
+              <span class="font-semibold text-white ml-1">
+                <span id="ui-balance">462.23</span>
+                <span id="ui-balance-currency">MDL</span>
+              </span>
+            </div>
+
+            <!-- Split Bill Frosted Pill Button -->
+            <div class="relative z-10 flex justify-center">
+              <button id="btn-split-bill" type="button"
+                class="inline-flex items-center gap-2 px-3.5 py-[7px] rounded-full bg-white/[0.19] hover:bg-white/[0.27] active:scale-[0.98] transition text-[13px] font-medium text-white/95 backdrop-blur-[2px]">
+                <svg class="w-[15px] h-[15px] text-white/95" fill="none" stroke="currentColor" stroke-width="1.65" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 4.5l1.5 1L9 4.5l1.5 1L12 4.5l1.5 1L15 4.5l1.5 1L18 4.5v15l-1.5-1-1.5 1-1.5-1-1.5 1-1.5-1-1.5 1-1.5-1-1.5 1v-15z" />
+                  <path stroke-linecap="round" d="M9.5 9.5h5M9.5 13h3.5" />
+                </svg>
+                <span id="ui-split-bill-text">Split Bill</span>
+              </button>
+            </div>
+
+            <!-- Curved Convex Bottom Edge (extends down behind top of Card 1) -->
+            <svg class="pointer-events-none absolute bottom-0 left-0 w-full h-[30px] text-[#f7f8fb]" viewBox="0 0 390 30" preserveAspectRatio="none">
+              <path d="M0,0 Q195,46 390,0 L390,30 L0,30 Z" fill="currentColor" />
+            </svg>
+          </div>
+
+          <!-- 3. OVERLAPPING CARDS STACK -->
+          <div class="relative z-10 -mt-[68px] px-[22px] pb-6 flex-1 flex flex-col gap-6">
+
+            <!-- CARD 1: TRANSACTION INFO CARD -->
+            <div class="mobile-card rounded-[18px] px-5 pt-5 pb-[22px]">
+              <!-- Merchant Row -->
+              <div class="flex items-center gap-5 mb-6">
+                <div class="w-[38px] h-[38px] rounded-full bg-[#eff2fa] flex items-center justify-center shrink-0">
+                  <svg class="w-[18px] h-[18px] text-[#6d7686]" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                    <rect x="3" y="6.5" width="15" height="11" rx="2.2" />
+                    <path stroke-linecap="round" d="M3 10.5h15M6.5 14h2.8" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M18.5 8.5V3.5m0 0L16 6m2.5-2.5L21 6" />
+                  </svg>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <h3 id="ui-merchant" class="text-[18.5px] font-semibold text-[#202930] tracking-[-0.015em] truncate">Temu.com</h3>
+                </div>
+              </div>
+
+              <!-- Source Row -->
+              <div class="flex items-center justify-between mb-5">
+                <span id="ui-source-label" class="text-[14.5px] font-medium text-[#22272d]">Source</span>
+                <span class="text-[14.5px] text-[#23282c] font-normal flex items-center gap-1.5">
+                  <span class="text-[11px] leading-none">•</span>
+                  <span id="ui-card-last4">3419</span>
+                </span>
+              </div>
+
+              <!-- Expandable Details Trigger -->
+              <div class="flex justify-center mb-1">
+                <button id="btn-toggle-details" type="button"
+                  class="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-[14px] font-normal text-[#696971] hover:text-[#34393d] hover:bg-slate-50 transition">
+                  <span>Details</span>
+                  <svg id="details-chevron" class="w-3.5 h-3.5 text-[#696971] transition-transform duration-200 mt-[1px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Expandable Extra Metadata Accordion -->
+              <div id="details-accordion" class="details-accordion">
+                <div>
+                  <div class="pt-3 pb-2 space-y-2.5 text-[13px] border-t border-[#eff1f5] mt-2">
+                    <div class="flex justify-between gap-2">
+                      <span class="text-[#696971]">Transaction ID</span>
+                      <span id="ui-tx-id" class="font-medium text-[#22272d] text-right">TXN-20261203-88412</span>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                      <span class="text-[#696971]">Payment Method</span>
+                      <span id="ui-payment-method" class="font-medium text-[#22272d] text-right">Mastercard Debit •••• 3419</span>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                      <span class="text-[#696971]">Merchant Location</span>
+                      <span id="ui-location" class="font-medium text-[#22272d] text-right">Dublin, IE</span>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                      <span class="text-[#696971]">Auth Code</span>
+                      <span id="ui-auth-code" class="font-medium text-[#22272d] text-right">491028</span>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                      <span class="text-[#696971]">Fee</span>
+                      <span id="ui-fee" class="font-medium text-[#22272d] text-right">0.00 MDL</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Divider -->
+              <hr class="border-[#eff1f5] my-[18px]" />
+
+              <!-- Category Section -->
+              <div>
+                <div class="text-[14.5px] font-medium text-[#21282e] mb-3">Category</div>
+                <button id="ui-category-box" type="button" title="Click to edit Category"
+                  class="w-full text-left rounded-[10px] border border-[#e6e8ee] bg-white hover:border-slate-300 px-3.5 py-[11px] text-[14px] font-normal text-[#34393d] transition">
+                  <span id="ui-category-text">Miscellaneous</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- CARD 2: ORANGE INSTALLMENTS BANNER -->
+            <button id="ui-promo-card" type="button"
+              class="promo-gradient w-full text-left rounded-[16px] px-4 py-3.5 flex items-center gap-3.5 text-white hover:brightness-[1.03] active:scale-[0.99] transition">
+              <div class="w-[38px] h-[38px] rounded-full bg-white flex items-center justify-center shrink-0 shadow-sm">
+                <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24">
+                  <path d="M11 4.5A7.5 7.5 0 1 0 18.5 12H11V4.5z" fill="#e8842c" />
+                  <path d="M13.2 3.2V9.8h6.6A6.6 6.6 0 0 0 13.2 3.2z" fill="#ef9c36" />
+                </svg>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div id="ui-promo-title" class="text-[13.5px] font-semibold leading-snug tracking-[-0.01em]">Split in installments</div>
+                <div id="ui-promo-subtitle" class="text-[12px] font-normal text-white/[0.92] leading-[1.35] mt-1">
+                  You can receive spent money directly to your card in 2 minutes.
+                </div>
+              </div>
+              <svg class="w-4 h-4 text-white/85 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+
+            <!-- CARD 3: BOTTOM ACTIONS CARD -->
+            <div class="mobile-card rounded-[16px] overflow-hidden">
+              <!-- Action 1: Receipt -->
+              <button id="btn-receipt" type="button"
+                class="w-full px-4 py-[15px] flex items-center justify-between hover:bg-slate-50/80 active:bg-slate-100 transition">
+                <div class="flex items-center gap-3.5">
+                  <svg class="w-[19px] h-[19px] text-[#54bfa8]" fill="none" stroke="currentColor" stroke-width="1.65" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 3.5h7.2l4.8 4.8v11.2a1.8 1.8 0 01-1.8 1.8H6.5a1.8 1.8 0 01-1.8-1.8V5.3a1.8 1.8 0 011.8-1.8z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.7 3.5v4.8h4.8M8.5 13h7M8.5 16.8h4.5" />
+                  </svg>
+                  <span id="ui-action1-label" class="text-[14.5px] font-medium text-[#1e1d22]">Receipt</span>
+                </div>
+                <svg class="w-4 h-4 text-[#6d7380]" fill="none" stroke="currentColor" stroke-width="1.65" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+
+              <!-- Inset hairline divider -->
+              <div class="mx-4 border-t border-[#f1f3f7]"></div>
+
+              <!-- Action 2: Chat Support -->
+              <button id="btn-chat-support" type="button"
+                class="w-full px-4 py-[15px] flex items-center justify-between hover:bg-slate-50/80 active:bg-slate-100 transition">
+                <div class="flex items-center gap-3.5">
+                  <svg class="w-[19px] h-[19px] text-[#54bfa8]" fill="none" stroke="currentColor" stroke-width="1.65" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.5 4.5h13a2 2 0 012 2v9a2 2 0 01-2 2H10l-4.5 3.2V17.5a2 2 0 01-2-2v-9a2 2 0 012-2z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.3 9.2a1.8 1.8 0 013.4.7c0 1.1-1.7 1.3-1.7 2.3m0 2.1h.01" />
+                  </svg>
+                  <span id="ui-action2-label" class="text-[14.5px] font-medium text-[#1e1d22]">Chat Support</span>
+                </div>
+                <svg class="w-4 h-4 text-[#6d7380]" fill="none" stroke="currentColor" stroke-width="1.65" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- 4. BOTTOM GESTURE PILL -->
+        <div class="pb-2 pt-2 flex justify-center bg-[#f7f8fb] shrink-0">
+          <div class="w-[112px] h-[3.5px] rounded-full bg-[#5a5e66]/85"></div>
+        </div>
+
+        <!-- IN-PHONE BOTTOM SHEET MODAL -->
+        <div id="phone-modal-backdrop" class="sheet-backdrop absolute inset-0 z-30 bg-slate-900/45 flex flex-col justify-end">
+          <div class="sheet-panel bg-white rounded-t-[24px] p-5 max-h-[82%] flex flex-col shadow-2xl">
+            <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-4"></div>
+            <div class="flex items-center justify-between mb-4">
+              <h3 id="modal-title" class="text-[17px] font-bold text-slate-800">Modal</h3>
+              <button id="btn-close-modal" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <div id="modal-body" class="overflow-y-auto flex-1 text-sm text-slate-600 select-text"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast"
+    class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg">
+    Notification
+  </div>
+
+  <!-- =========================================================
+       REACTIVE STATE & APPLICATION LOGIC
+       ========================================================= -->
+  <script>
+    /**
+     * Single clean reactive state object.
+     * Lift this schema directly into your own app.
+     */
+    const DEFAULT_STATE = {
+      header: {
+        title: "Details",
+        date: "03.12.2026",
+        time: "14:04",
+        status: "Pending", // "Pending" | "Completed" | "Declined" | "Refunded"
+        amount: "403.00",
+        currency: "MDL",
+        balanceLabel: "Balance after transaction:",
+        balanceAfter: "462.23",
+        splitBillText: "Split Bill"
+      },
+      merchant: {
+        name: "Temu.com",
+        sourceLabel: "Source",
+        cardLast4: "3419",
+        category: "Miscellaneous"
+      },
+      details: {
+        transactionId: "TXN-20261203-88412",
+        autoRandomizeId: true,
+        paymentMethod: "Mastercard Debit •••• 3419",
+        location: "Dublin, IE",
+        authCode: "491028",
+        fee: "0.00 MDL"
+      },
+      promo: {
+        visible: true,
+        title: "Split in installments",
+        subtitle: "You can receive spent money directly to your card in 2 minutes."
+      },
+      actions: {
+        action1Label: "Receipt",
+        action2Label: "Chat Support"
+      },
+      device: {
+        showStatusBar: true,
+        statusBarTime: "11:04",
+        battery: "54"
+      }
+    };
+
+    const STORAGE_KEY = "tx_details_split_editor_v2";
+
+    /**
+     * Preserves the prefix/structure of a Transaction ID and replaces
+     * its trailing digits (4-6 digits, or the trailing numeric segment)
+     * with freshly generated, zero-padded random digits.
+     */
+    function randomizeTransactionId(id) {
+      const str = String(id || "TXN-20261203-00000").trim();
+      const match = str.match(/(\d+)$/);
+
+      const randomDigits = (len, prev) => {
+        let next = "";
+        for (let attempt = 0; attempt < 6; attempt++) {
+          next = "";
+          for (let i = 0; i < len; i++) {
+            next += Math.floor(Math.random() * 10);
+          }
+          if (next !== prev) break;
+        }
+        return next;
+      };
+
+      if (match) {
+        const trailing = match[1];
+        const replaceLen = trailing.length >= 4 ? Math.min(trailing.length, 6) : trailing.length;
+        const prefix = str.slice(0, str.length - replaceLen);
+        const prevDigits = str.slice(str.length - replaceLen);
+        return prefix + randomDigits(replaceLen, prevDigits);
+      }
+
+      // Fallback if no trailing digits exist
+      return `${str}-${randomDigits(5, "")}`;
+    }
+
+    function deepMerge(target, source) {
+      for (const key in source) {
+        if (source[key] && typeof source[key] === "object" && !Array.isArray(source[key])) {
+          target[key] = deepMerge(target[key] || {}, source[key]);
+        } else if (source[key] !== undefined) {
+          target[key] = source[key];
+        }
+      }
+      return target;
+    }
+
+    function loadState() {
+      let loaded = structuredClone(DEFAULT_STATE);
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) loaded = deepMerge(loaded, JSON.parse(saved));
+      } catch (e) {
+        console.warn("Failed to load saved state:", e);
+      }
+      // Always randomize the last digits of Transaction ID on every page load
+      loaded.details.transactionId = randomizeTransactionId(loaded.details.transactionId);
+      return loaded;
+    }
+
+    let state = loadState();
+
+    function getByPath(obj, path) {
+      return path.split(".").reduce((acc, k) => (acc ? acc[k] : undefined), obj);
+    }
+
+    function setByPath(obj, path, value) {
+      const keys = path.split(".");
+      const last = keys.pop();
+      const target = keys.reduce((acc, k) => (acc[k] = acc[k] || {}), obj);
+      target[last] = value;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn("Failed to save state:", e);
+      }
+    }
+
+    // Toast feedback (no alert())
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("opacity-0", "translate-y-2");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("opacity-0", "translate-y-2"), 2200);
+    }
+
+    // Dynamic status icon SVG
+    function getStatusIconSVG(status) {
+      const s = (status || "").toLowerCase();
+      if (s === "completed") {
+        return `<svg class="w-3.5 h-3.5 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.5l2.2 2.2 4.8-5" />
+        </svg>`;
+      }
+      if (s === "declined") {
+        return `<svg class="w-3.5 h-3.5 text-rose-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 9l-6 6m0-6l6 6" />
+        </svg>`;
+      }
+      if (s === "refunded") {
+        return `<svg class="w-3.5 h-3.5 text-sky-300" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 14l-4-4 4-4" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 10h10a5 5 0 010 10h-3" />
+        </svg>`;
+      }
+      return `<svg class="w-[15px] h-[15px] text-white/90" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5V12l3 1.8" />
+      </svg>`;
+    }
+
+    /**
+     * Renders the phone preview, syncs editor inputs, and updates the JSON drawer.
+     */
+    function render(skipInputSync = false) {
+      const { header, merchant, details, promo, actions, device } = state;
+
+      // Status bar
+      document.getElementById("ui-status-bar").style.display = device.showStatusBar ? "flex" : "none";
+      document.getElementById("ui-status-time").textContent = device.statusBarTime;
+      document.getElementById("ui-battery").textContent = device.battery;
+
+      // Hero header
+      document.getElementById("ui-screen-title").textContent = header.title;
+      document.getElementById("ui-date").textContent = header.date;
+      document.getElementById("ui-time").textContent = header.time;
+      document.getElementById("ui-status-text").textContent = header.status;
+      document.getElementById("ui-status-icon").innerHTML = getStatusIconSVG(header.status);
+      document.getElementById("ui-amount").textContent = header.amount;
+      document.getElementById("ui-currency").textContent = header.currency;
+      document.getElementById("ui-balance-label").textContent = header.balanceLabel;
+      document.getElementById("ui-balance").textContent = header.balanceAfter;
+      document.getElementById("ui-balance-currency").textContent = header.currency;
+      document.getElementById("ui-split-bill-text").textContent = header.splitBillText;
+
+      // Merchant & Account card
+      document.getElementById("ui-merchant").textContent = merchant.name;
+      document.getElementById("ui-source-label").textContent = merchant.sourceLabel;
+      document.getElementById("ui-card-last4").textContent = merchant.cardLast4;
+      document.getElementById("ui-category-text").textContent = merchant.category;
+
+      // Expandable Details
+      document.getElementById("ui-tx-id").textContent = details.transactionId;
+      document.getElementById("ui-payment-method").textContent = details.paymentMethod;
+      document.getElementById("ui-location").textContent = details.location;
+      document.getElementById("ui-auth-code").textContent = details.authCode;
+      document.getElementById("ui-fee").textContent = details.fee;
+
+      // Update Auto-randomized badge state
+      const autoBadge = document.getElementById("txid-auto-badge");
+      if (autoBadge) {
+        if (details.autoRandomizeId) {
+          autoBadge.textContent = "Auto-randomized";
+          autoBadge.className = "inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200";
+        } else {
+          autoBadge.textContent = "Manual";
+          autoBadge.className = "inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500 border border-slate-200";
+        }
+      }
+
+      // Promo Banner & Actions
+      document.getElementById("ui-promo-card").style.display = promo.visible ? "flex" : "none";
+      document.getElementById("ui-promo-title").textContent = promo.title;
+      document.getElementById("ui-promo-subtitle").textContent = promo.subtitle;
+      document.getElementById("ui-action1-label").textContent = actions.action1Label;
+      document.getElementById("ui-action2-label").textContent = actions.action2Label;
+
+      // Sync editor inputs
+      if (!skipInputSync) {
+        document.querySelectorAll("[data-bind]").forEach((el) => {
+          const val = getByPath(state, el.getAttribute("data-bind"));
+          if (el.type === "checkbox") {
+            el.checked = Boolean(val);
+          } else if (document.activeElement !== el) {
+            el.value = val ?? "";
+          }
+        });
+      } else {
+        // Keep Transaction ID input synced if auto-randomized while editing another field
+        const txInput = document.getElementById("editor-txid-input");
+        if (txInput && document.activeElement !== txInput) {
+          txInput.value = details.transactionId;
+        }
+      }
+
+      // Sync JSON drawer
+      const jsonArea = document.getElementById("json-textarea");
+      if (document.activeElement !== jsonArea) {
+        jsonArea.value = JSON.stringify(state, null, 2);
+      }
+
+      saveState();
+    }
+
+    // Key fields that trigger automatic Transaction ID re-randomization when edited
+    const AUTO_RANDOMIZE_TRIGGERS = new Set([
+      "header.date",
+      "header.time",
+      "header.amount",
+      "merchant.name"
+    ]);
+
+    // Bind all left-panel inputs
+    document.querySelectorAll("[data-bind]").forEach((el) => {
+      const evt = el.type === "checkbox" || el.tagName === "SELECT" ? "change" : "input";
+      el.addEventListener(evt, () => {
+        const path = el.getAttribute("data-bind");
+        const val = el.type === "checkbox" ? el.checked : el.value;
+        setByPath(state, path, val);
+        if (state.details.autoRandomizeId && AUTO_RANDOMIZE_TRIGGERS.has(path)) {
+          state.details.transactionId = randomizeTransactionId(state.details.transactionId);
+        }
+        render(true);
+      });
+    });
+
+    // Manual re-roll button for Transaction ID last digits
+    document.getElementById("btn-randomize-txid").addEventListener("click", () => {
+      state.details.transactionId = randomizeTransactionId(state.details.transactionId);
+      render();
+      showToast("Transaction ID randomized");
+    });
+
+    // Clicking Category box in phone focuses Category input on the left
+    document.getElementById("ui-category-box").addEventListener("click", () => {
+      const catInput = document.getElementById("editor-category-input");
+      catInput.scrollIntoView({ behavior: "smooth", block: "center" });
+      catInput.focus();
+      catInput.select();
+    });
+
+    // =========================================================
+    // HEADER BUTTONS: COPY JSON, JSON DRAWER, RESET
+    // =========================================================
+    const jsonDrawer = document.getElementById("json-drawer");
+    document.getElementById("btn-toggle-json").addEventListener("click", () => {
+      jsonDrawer.classList.toggle("hidden");
+    });
+    document.getElementById("btn-close-json").addEventListener("click", () => {
+      jsonDrawer.classList.add("hidden");
+    });
+
+    document.getElementById("btn-copy-json").addEventListener("click", () => {
+      const temp = document.createElement("textarea");
+      temp.value = JSON.stringify(state, null, 2);
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand("copy");
+        showToast("JSON copied to clipboard!");
+      } catch (e) {
+        showToast("Unable to copy JSON");
+      }
+      document.body.removeChild(temp);
+    });
+
+    document.getElementById("btn-apply-json").addEventListener("click", () => {
+      try {
+        const parsed = JSON.parse(document.getElementById("json-textarea").value);
+        state = deepMerge(structuredClone(DEFAULT_STATE), parsed);
+        render();
+        showToast("JSON applied!");
+      } catch (e) {
+        showToast("Invalid JSON syntax");
+      }
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      state = structuredClone(DEFAULT_STATE);
+      state.details.transactionId = randomizeTransactionId(state.details.transactionId);
+      render();
+      showToast("Reset to default screenshot data");
+    });
+
+    // =========================================================
+    // AUTO-SCALE PHONE FRAME TO FIT VIEWPORT HEIGHT
+    // =========================================================
+    function scalePhoneFrame() {
+      const bezel = document.getElementById("phone-bezel");
+      const stage = document.getElementById("preview-stage");
+      if (window.innerWidth < 1024) {
+        const availW = window.innerWidth - 32;
+        const scaleW = Math.min(1, availW / 410);
+        bezel.style.transform = `scale(${scaleW})`;
+        return;
+      }
+      const availH = stage.clientHeight - 48;
+      const availW = stage.clientWidth - 48;
+      const scale = Math.min(1, availH / 886, availW / 410);
+      bezel.style.transform = `scale(${Math.max(0.55, scale)})`;
+    }
+    window.addEventListener("resize", scalePhoneFrame);
+
+    // =========================================================
+    // EXPANDABLE DETAILS ACCORDION
+    // =========================================================
+    document.getElementById("btn-toggle-details").addEventListener("click", () => {
+      document.getElementById("details-accordion").classList.toggle("open");
+      document.getElementById("details-chevron").classList.toggle("rotate-180");
+    });
+
+    // =========================================================
+    // IN-PHONE BOTTOM SHEET MODALS
+    // =========================================================
+    const modalBackdrop = document.getElementById("phone-modal-backdrop");
+    const modalTitle = document.getElementById("modal-title");
+    const modalBody = document.getElementById("modal-body");
+
+    function openModal(title, html) {
+      modalTitle.textContent = title;
+      modalBody.innerHTML = html;
+      modalBackdrop.classList.add("open");
+    }
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+    }
+
+    document.getElementById("btn-close-modal").addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+
+    document.getElementById("btn-back").addEventListener("click", () => {
+      showToast("Back button tapped");
+    });
+
+    // Split Bill Modal
+    document.getElementById("btn-split-bill").addEventListener("click", () => {
+      const amt = parseFloat(String(state.header.amount).replace(/[^0-9.]/g, "")) || 0;
+      const curr = state.header.currency;
+      openModal(state.header.splitBillText || "Split Bill", `
+        <div class="space-y-4">
+          <div class="bg-slate-50 rounded-xl p-3.5 flex items-center justify-between">
+            <span class="text-slate-500">Total Amount</span>
+            <span class="font-bold text-slate-800 text-base">${amt.toFixed(2)} ${curr}</span>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-2">Split between <strong id="split-n" class="text-slate-800">2</strong> people</label>
+            <input id="split-slider" type="range" min="2" max="10" value="2" class="w-full accent-[#374f5f]" />
+          </div>
+          <div class="bg-[#f3f5f8] rounded-xl p-4 text-center">
+            <div class="text-xs text-slate-500 mb-1">Each person pays</div>
+            <div id="split-each" class="text-2xl font-bold text-[#253846]">${(amt / 2).toFixed(2)} ${curr}</div>
+          </div>
+          <button id="btn-split-confirm" type="button" class="w-full py-3 rounded-xl bg-[#253846] text-white font-semibold hover:bg-[#374f5f] transition">
+            Send Split Request
+          </button>
+        </div>
+      `);
+      document.getElementById("split-slider").addEventListener("input", (e) => {
+        const n = parseInt(e.target.value, 10);
+        document.getElementById("split-n").textContent = n;
+        document.getElementById("split-each").textContent = `${(amt / n).toFixed(2)} ${curr}`;
+      });
+      document.getElementById("btn-split-confirm").addEventListener("click", () => {
+        closeModal();
+        showToast("Split bill request sent!");
+      });
+    });
+
+    // Installments Modal
+    document.getElementById("ui-promo-card").addEventListener("click", () => {
+      const amt = parseFloat(String(state.header.amount).replace(/[^0-9.]/g, "")) || 0;
+      const curr = state.header.currency;
+      openModal(state.promo.title || "Split in installments", `
+        <div class="space-y-3">
+          <p class="text-xs text-slate-500">Repayment options for <strong>${state.merchant.name}</strong> (${amt.toFixed(2)} ${curr}):</p>
+          ${[3, 6, 12].map((m, i) => `
+            <div class="flex items-center justify-between p-3.5 rounded-xl border ${i === 0 ? 'border-[#f58a15] bg-orange-50/40' : 'border-slate-200'}">
+              <div>
+                <div class="font-semibold text-slate-800">${m} months</div>
+                <div class="text-xs text-slate-500">0% interest • Instant credit</div>
+              </div>
+              <div class="text-right">
+                <div class="font-bold text-[#f58a15]">${(amt / m).toFixed(2)} ${curr}</div>
+                <div class="text-[11px] text-slate-400">/ month</div>
+              </div>
+            </div>
+          `).join("")}
+          <button id="btn-inst-ok" type="button" class="w-full py-3 rounded-xl promo-gradient text-white font-semibold mt-2">
+            Continue
+          </button>
+        </div>
+      `);
+      document.getElementById("btn-inst-ok").addEventListener("click", () => {
+        closeModal();
+        showToast("Installment plan selected!");
+      });
+    });
+
+    // Receipt Modal
+    document.getElementById("btn-receipt").addEventListener("click", () => {
+      const { header, merchant, details, actions } = state;
+      openModal(actions.action1Label || "Receipt", `
+        <div class="border border-dashed border-slate-300 rounded-2xl p-4 bg-slate-50/60 space-y-3">
+          <div class="text-center border-b border-dashed border-slate-300 pb-3">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400">Digital Receipt</div>
+            <div class="text-lg font-bold text-slate-800 mt-0.5">${merchant.name}</div>
+            <div class="text-2xl font-bold text-[#253846] mt-1">${header.amount} ${header.currency}</div>
+            <div class="text-xs text-slate-500 mt-1">${header.date} • ${header.time} (${header.status})</div>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="flex justify-between"><span class="text-slate-500">${merchant.sourceLabel}</span><span class="font-medium text-slate-800">•••• ${merchant.cardLast4}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Category</span><span class="font-medium text-slate-800">${merchant.category}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Transaction ID</span><span class="font-medium text-slate-800">${details.transactionId}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Auth Code</span><span class="font-medium text-slate-800">${details.authCode}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Location</span><span class="font-medium text-slate-800">${details.location}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Fee</span><span class="font-medium text-slate-800">${details.fee}</span></div>
+          </div>
+        </div>
+        <button id="btn-print-receipt" type="button" class="w-full mt-4 py-2.5 rounded-xl bg-[#1aa89c] text-white font-semibold hover:brightness-95 transition">
+          Print / Save PDF
+        </button>
+      `);
+      document.getElementById("btn-print-receipt").addEventListener("click", () => window.print());
+    });
+
+    // Chat Support Modal
+    document.getElementById("btn-chat-support").addEventListener("click", () => {
+      const { header, merchant, details, actions } = state;
+      openModal(actions.action2Label || "Chat Support", `
+        <div class="space-y-3">
+          <div class="bg-slate-100 rounded-2xl rounded-tl-sm p-3 text-xs text-slate-700 max-w-[85%]">
+            Hi! How can we help with your <strong>${header.amount} ${header.currency}</strong> transaction at <strong>${merchant.name}</strong> (${details.transactionId})?
+          </div>
+          <div id="chat-log" class="space-y-2"></div>
+          <form id="chat-form" class="flex gap-2 pt-2">
+            <input id="chat-input" type="text" placeholder="Type a message..." required
+              class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:border-[#1aa89c]" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#1aa89c] text-white text-xs font-semibold">Send</button>
+          </form>
+        </div>
+      `);
+      document.getElementById("chat-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const inp = document.getElementById("chat-input");
+        const txt = inp.value.trim();
+        if (!txt) return;
+        document.getElementById("chat-log").insertAdjacentHTML("beforeend", `
+          <div class="flex justify-end">
+            <div class="bg-[#253846] text-white rounded-2xl rounded-tr-sm p-3 text-xs max-w-[85%]">${txt.replace(/</g, "&lt;")}</div>
+          </div>
+        `);
+        inp.value = "";
+      });
+    });
+
+    // Initialize
+    render();
+    scalePhoneFrame();
+  </script>
+</body>
+</html>
