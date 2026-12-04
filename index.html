@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopTak</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+</head>
+<body>
+
+    <!-- Top-Center Logo -->
+    <header class="site-header">
+        <div class="logo-slot" id="logo-slot">
+            <img src="assets/logo.png" alt="TAK SHOP × Tekwill Academy kids" class="site-logo">
+        </div>
+    </header>
+
+    <!-- Main Pure Gallery Grid: Only Cards with Pictures and Prices -->
+    <main class="gallery-container">
+        <div class="gallery-grid" id="gallery-grid">
+            <!-- Dynamically populated via app.js -->
+        </div>
+    </main>
+
+    <!-- Admin Overlay (accessible via /admin or #admin) -->
+    <div class="admin-overlay" id="admin-view" style="display: none;">
+        <div class="admin-wrapper">
+            <header class="admin-top">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div class="coin-emblem" id="coin-canvas-container" title="Tak Coin 3D"></div>
+                    <h2>Manage Catalogue</h2>
+                    <span id="pb-status-pill" style="font-size: 0.75rem; padding: 0.25rem 0.65rem; border-radius: 9999px; background: #e2e8f0; font-weight: 600;">PocketBase: Checking...</span>
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <button type="button" class="btn btn-outlined" id="btn-restore-defaults" title="Reset catalogue to the 10 default products">Reset to 10 Products</button>
+                    <button type="button" class="btn btn-filled" id="btn-add-product">+ Add Product</button>
+                    <a href="./" class="btn btn-outlined">Back to Gallery</a>
+                </div>
+            </header>
+
+            <div class="admin-tabs">
+                <button type="button" class="tab-btn active" data-tab="tab-list">Products List</button>
+                <button type="button" class="tab-btn" data-tab="tab-edit">Add / Edit Item</button>
+                <button type="button" class="tab-btn" data-tab="tab-stl">3D Coin (.stl)</button>
+            </div>
+
+            <!-- Tab 1: Products Table -->
+            <div class="tab-panel active" id="tab-list">
+                <div style="overflow-x: auto;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Picture</th>
+                                <th>Name</th>
+                                <th>Price (TC)</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-table-body">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab 2: Add / Edit Item Form -->
+            <div class="tab-panel" id="tab-edit">
+                <input type="hidden" id="edit-id">
+
+                <div class="form-field">
+                    <label class="form-label" for="edit-title">Product Name</label>
+                    <input type="text" id="edit-title" class="form-input" placeholder="e.g. Robot">
+                </div>
+
+                <div class="form-field" style="margin-top: 1rem;">
+                    <label class="form-label" for="edit-price">Price (TC) *</label>
+                    <input type="number" id="edit-price" class="form-input" min="1" value="1" required>
+                </div>
+
+                <div class="form-field" style="margin-top: 1rem;">
+                    <label class="form-label">Picture</label>
+                    <div class="dropzone" id="img-dropzone" tabindex="0" title="Click to browse, drag & drop, or press Ctrl+V to paste an image">
+                        <div id="img-preview-container" style="display: none; margin-bottom: 0.5rem;">
+                            <img id="img-preview-el" src="" alt="Preview" style="max-height: 140px; max-width: 100%; border-radius: 8px; object-fit: contain; border: 1px solid var(--border);">
+                        </div>
+                        <span id="img-dropzone-prompt">📷 Click to select, drop file, or press <strong>Ctrl+V</strong> to paste</span>
+                        <input type="file" id="edit-image-file" accept="image/*">
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+                        <input type="url" id="edit-image-url" class="form-input" style="flex: 1;" placeholder="Or paste image URL...">
+                        <button type="button" class="btn btn-outlined" id="btn-paste-img" title="Paste image from clipboard">📋 Paste from Clipboard</button>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1.5rem;">
+                    <button type="button" class="btn btn-outlined" id="btn-cancel-edit">Cancel</button>
+                    <button type="button" class="btn btn-filled" id="btn-save-product">Save Product</button>
+                </div>
+            </div>
+
+            <!-- Tab 3: 3D Coin STL -->
+            <div class="tab-panel" id="tab-stl">
+                <p style="font-size: 0.9rem; color: #64748b; margin-bottom: 1rem;">
+                    Upload your Tak Coin <code>.stl</code> 3D file here:
+                </p>
+                <div class="dropzone" id="stl-dropzone">
+                    <span style="font-size: 1.5rem;">🪙</span>
+                    <strong>Click or drop .stl file</strong>
+                    <input type="file" id="stl-file-input" accept=".stl">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="pb.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
