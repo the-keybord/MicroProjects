@@ -1,0 +1,33 @@
+# Secrets and environment configuration
+.env
+.env.*
+!.env.example
+config.local.php
+config.local.*
+*credential*
+*.secret
+*.key
+*.log
+# OS & editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+
+# Temporary processing files (e.g., extracted chunks)
+*.tmp
+*.temp
+tmp/
+chunks/
+
+# Uncomment the lines below if you do not want to commit raw audio/video recordings to git:
+# *.mp3
+# *.mp4
+# *.m4a
+# *.wav
+# *.ogg
+# *.webm
+# *.aac
+# *.flac
+# *.mov
