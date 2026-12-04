@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spotify Album & Cover Grabber</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2250%22 fill=%22%231ed760%22/><text y=%22.9em%22 font-size=%2280%22 x=%2218%22>🎵</text></svg>">
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon">♫</div>
+        <div>
+          <h1>Spotify Album & Cover Gallery</h1>
+        </div>
+      </div>
+      <div class="stats-badges">
+        <div class="stat-pill">Songs: <span class="stat-val" id="statTracks">0</span></div>
+        <div class="stat-pill">Unique Albums: <span class="stat-val" id="statAlbums">0</span></div>
+        <div class="stat-pill">Artists: <span class="stat-val" id="statArtists">0</span></div>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search song title, artist, or album...">
+      </div>
+
+      <div class="filter-group">
+        <select id="artistFilter">
+          <option value="">All Artists</option>
+        </select>
+
+        <select id="sortSelect">
+          <option value="artist">Sort by Artist</option>
+          <option value="name">Sort by Album Name</option>
+          <option value="year_desc">Year (Newest first)</option>
+          <option value="year_asc">Year (Oldest first)</option>
+          <option value="tracks">Most Songs Included</option>
+        </select>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn active" id="viewAlbumsBtn">🗂️ Albums</button>
+        <button class="btn" id="viewTracksBtn">📜 Tracks</button>
+      </div>
+
+      <div class="btn-group" style="margin-left: auto;">
+        <button class="btn" id="copyListBtn" title="Copy markdown album list to clipboard">📋 Copy List</button>
+        <button class="btn" id="exportCsvBtn" title="Export CSV spreadsheet">📊 Export CSV</button>
+        <button class="btn" id="exportJsonBtn" title="Export JSON">📦 JSON</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="albumsContainer">
+      <div class="albums-grid" id="albumsGrid">
+        <!-- Loaded via app.js -->
+      </div>
+    </div>
+
+    <div id="tracksContainer" style="display: none;">
+      <div class="tracks-table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Cover</th>
+              <th>Title</th>
+              <th>Artist</th>
+              <th>Album</th>
+              <th>Time</th>
+              <th style="text-align: right;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="tracksTableBody">
+            <!-- Loaded via app.js -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-content">
+      <button class="lightbox-close" id="lightboxClose">✕</button>
+      <img id="lightboxImg" class="lightbox-img" src="" alt="Album Cover">
+      <div style="text-align: center; width: 100%;">
+        <h2 id="lightboxTitle" style="font-size: 20px; font-weight: 700; margin-bottom: 6px;"></h2>
+        <p id="lightboxArtist" style="font-size: 14px; color: var(--text-muted); margin-bottom: 16px;"></p>
+        <div class="lightbox-actions" style="justify-content: center;">
+          <a id="lightboxDownload" href="" download="" class="btn btn-primary">
+            ⬇️ Download Original (640x640)
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied to clipboard!</div>
+
+  <script src="app.js"></script>
+</body>
+</html>
