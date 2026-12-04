@@ -31,21 +31,24 @@ Return to the repository index branch:
 git switch main
 ```
 
-### Work on multiple projects side-by-side (`git worktree`)
+### Work on all projects side-by-side (`git worktree`)
 
-Because each project is an orphan branch, use `git worktree` if you want multiple projects checked out on disk at the same time:
+Because each project is an orphan branch and its folder name is ignored on `main`, you can mount every orphan branch directly as a subfolder inside `MicroProjects/`:
 
 ```bash
-# Create sibling folders for any branches you want open simultaneously
-git worktree add ../MicroProjects-RFcolor RFcolor
-git worktree add ../MicroProjects-sumospik sumospik
+# Mount individual project branches as subfolders inside MicroProjects/
+git worktree add bankingSim bankingSim
+git worktree add RFcolor RFcolor
+git worktree add sumospik sumospik
 
 # List active worktrees
 git worktree list
 
-# Remove a worktree when done
-git worktree remove ../MicroProjects-RFcolor
+# Unmount a worktree folder when no longer needed
+git worktree remove RFcolor
 ```
+
+Inside any mounted folder (e.g., `cd RFcolor`), normal Git commands (`git status`, `git commit`, `git push`) operate exclusively on that project's orphan branch.
 
 ### Clone a single project only
 
