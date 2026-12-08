@@ -10,6 +10,7 @@ The `main` branch intentionally contains only repository-level documentation and
 | :--- | :--- |
 | [`bankingSim`](../../tree/bankingSim) | Banking simulator micro-project (initial concept pending) |
 | [`BibliotecaDiscurs`](../../tree/BibliotecaDiscurs) | Speech notes, cheat sheet, presentation prompts, and Hasdeu event context |
+| [`feedbackCourses`](../../tree/feedbackCourses) | Monthly course feedback reports & swipeable photo galleries for parents with password-protected admin (`feedco_*`) |
 | [`RFcolor`](../../tree/RFcolor) | Alliance Roster web/PHP app with PocketBase (`RFALL_*`) |
 | [`Scans`](../../tree/Scans) | Scanned document PDFs, transcriptions, and Russian translations (`page_001`–`page_048`) |
 | [`shoptak`](../../tree/shoptak) | Minimal product gallery, 3D assets, and PocketBase admin panel |
