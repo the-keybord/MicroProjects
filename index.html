@@ -23,22 +23,17 @@
       font-feature-settings: "cv02" 1, "cv09" 1;
     }
 
-    /* Subtle dot-grid studio backdrop for the right preview pane */
+    /* Plain black backdrop for the right preview pane */
     .preview-backdrop {
-      background-color: #e8edf2;
-      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
-      background-size: 20px 20px;
+      background-color: #000000;
     }
 
-    /* Realistic smartphone outer bezel */
+    /* Frameless sharp viewport container */
     .phone-bezel {
-      background: #14171c;
-      padding: 10px;
-      border-radius: 46px;
-      box-shadow:
-        0 30px 70px rgba(15, 23, 42, 0.24),
-        0 8px 24px rgba(15, 23, 42, 0.14),
-        inset 0 0 0 2px rgba(255, 255, 255, 0.12);
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
+      box-shadow: none;
       transform-origin: center center;
       transition: transform 0.15s ease-out;
     }
@@ -93,7 +88,18 @@
       transform: translateY(0);
     }
 
-    /* Subtle custom scrollbars */
+    /* Hide scrollbars completely inside the mobile preview */
+    #phone-screen,
+    #phone-screen * {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    #phone-screen::-webkit-scrollbar,
+    #phone-screen *::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Subtle custom scrollbars (left editor panel only) */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -169,12 +175,30 @@
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Date</label>
-            <input data-bind="header.date" type="text"
+            <input id="editor-date-input" data-bind="header.date" type="text" title="Scroll mouse wheel to adjust day"
               class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
+            <div class="grid grid-cols-2 gap-1.5 mt-1.5">
+              <div id="stepper-day" title="Click arrows or scroll wheel to change Day"
+                class="flex items-center justify-between rounded-md border border-slate-200 bg-slate-50 px-1 py-0.5 select-none">
+                <button type="button" data-date-step="day" data-delta="-1" aria-label="Previous day"
+                  class="w-5 h-5 flex items-center justify-center rounded hover:bg-slate-200 text-slate-600 text-[10px] font-bold transition">◀</button>
+                <span class="text-[10px] font-semibold text-slate-500 uppercase tracking-wide">Day</span>
+                <button type="button" data-date-step="day" data-delta="1" aria-label="Next day"
+                  class="w-5 h-5 flex items-center justify-center rounded hover:bg-slate-200 text-slate-600 text-[10px] font-bold transition">▶</button>
+              </div>
+              <div id="stepper-month" title="Click arrows or scroll wheel to change Month"
+                class="flex items-center justify-between rounded-md border border-slate-200 bg-slate-50 px-1 py-0.5 select-none">
+                <button type="button" data-date-step="month" data-delta="-1" aria-label="Previous month"
+                  class="w-5 h-5 flex items-center justify-center rounded hover:bg-slate-200 text-slate-600 text-[10px] font-bold transition">◀</button>
+                <span class="text-[10px] font-semibold text-slate-500 uppercase tracking-wide">Mon</span>
+                <button type="button" data-date-step="month" data-delta="1" aria-label="Next month"
+                  class="w-5 h-5 flex items-center justify-center rounded hover:bg-slate-200 text-slate-600 text-[10px] font-bold transition">▶</button>
+              </div>
+            </div>
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Time</label>
-            <input data-bind="header.time" type="text"
+            <input id="editor-time-input" data-bind="header.time" type="text"
               class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
           </div>
           <div class="col-span-2">
@@ -189,13 +213,48 @@
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Amount</label>
-            <input data-bind="header.amount" type="text"
+            <input id="editor-amount-input" data-bind="header.amount" type="text"
               class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 font-medium focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">Currency</label>
-            <input data-bind="header.currency" type="text"
-              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
+            <div id="currency-toggle" class="grid grid-cols-3 rounded-lg bg-slate-100 p-0.5 border border-slate-200">
+              <button type="button" data-currency="MDL"
+                class="currency-btn py-1 rounded-md text-[11px] font-semibold transition">MDL</button>
+              <button type="button" data-currency="EUR"
+                class="currency-btn py-1 rounded-md text-[11px] font-semibold transition">EUR</button>
+              <button type="button" data-currency="USD"
+                class="currency-btn py-1 rounded-md text-[11px] font-semibold transition">USD</button>
+            </div>
+          </div>
+          <!-- Foreign Currency Exchange Rate Bar (visible for EUR / USD) -->
+          <div id="fx-rate-box" class="col-span-2 hidden rounded-xl bg-slate-50 border border-slate-200/90 p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-medium text-slate-600">Exchange Rate</span>
+                <span id="fx-rate-badge"
+                  class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  Live
+                </span>
+              </div>
+              <button id="btn-refresh-fx" type="button" title="Query exchange rate for the selected date"
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10.5px] font-medium bg-white border border-slate-300 text-slate-600 hover:bg-slate-100 hover:text-slate-900 active:scale-95 transition">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>Fetch date rate</span>
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="fx-base-label" class="text-[11.5px] font-medium text-slate-600 shrink-0">1 USD =</span>
+              <input id="editor-fx-input" data-bind="header.exchangeRate" type="text"
+                class="flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-mono text-slate-800 focus:outline-none focus:border-slate-500" />
+              <span class="text-[11.5px] font-medium text-slate-500 shrink-0">MDL</span>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-500">
+              <span>Amount in card currency:</span>
+              <span id="editor-card-amount-preview" class="font-semibold text-slate-700">0.00 MDL</span>
+            </div>
           </div>
           <div class="col-span-2">
             <label class="block text-xs font-medium text-slate-600 mb-1">Balance Label</label>
@@ -203,12 +262,18 @@
               class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Balance After</label>
-            <input data-bind="header.balanceAfter" type="text"
-              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
+            <label class="block text-xs font-medium text-slate-600 mb-1">Balance After (spent + 974.42)</label>
+            <input id="editor-balance-input" data-bind="header.balanceAfter" type="text" readonly
+              class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-700 font-medium focus:outline-none cursor-default" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Split Bill Button</label>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-medium text-slate-600">Split Bill Button</label>
+              <label class="inline-flex items-center gap-1 text-[10.5px] text-slate-500 cursor-pointer select-none">
+                <input data-bind="header.showSplitBill" type="checkbox" class="rounded border-slate-300 accent-slate-900" />
+                <span>Show</span>
+              </label>
+            </div>
             <input data-bind="header.splitBillText" type="text"
               class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
           </div>
@@ -217,7 +282,15 @@
 
       <!-- SECTION 2: MERCHANT & ACCOUNT -->
       <section class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3">
-        <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">2. Merchant &amp; Account</h2>
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">2. Merchant &amp; Account</h2>
+          <div class="flex items-center gap-1">
+            <button type="button" data-merchant-preset="temu"
+              class="preset-btn px-2 py-0.5 rounded-md text-[10.5px] font-semibold border transition">Temu.com</button>
+            <button type="button" data-merchant-preset="aliexpress"
+              class="preset-btn px-2 py-0.5 rounded-md text-[10.5px] font-semibold border transition">aliexpress</button>
+          </div>
+        </div>
         <div class="grid grid-cols-2 gap-3">
           <div class="col-span-2">
             <label class="block text-xs font-medium text-slate-600 mb-1">Merchant Name</label>
@@ -240,6 +313,7 @@
               class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
             <datalist id="category-suggestions">
               <option value="Miscellaneous"></option>
+              <option value="Supermarkets and groceries"></option>
               <option value="Shopping"></option>
               <option value="Food & Dining"></option>
               <option value="Transport"></option>
@@ -260,23 +334,23 @@
           <div class="col-span-2">
             <div class="flex items-center justify-between gap-2 mb-1">
               <div class="flex items-center gap-1.5">
-                <label for="editor-txid-input" class="block text-xs font-medium text-slate-600">Transaction ID</label>
+                <label for="editor-rrn-input" class="block text-xs font-medium text-slate-600">RRN</label>
                 <span id="txid-auto-badge"
                   class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
                   Auto-randomized
                 </span>
               </div>
               <label class="inline-flex items-center gap-1 text-[11px] text-slate-500 cursor-pointer select-none"
-                title="Automatically randomize last digits on key field edits">
+                title="Automatically randomize RRN & APPC on key field edits">
                 <input data-bind="details.autoRandomizeId" type="checkbox" class="rounded border-slate-300 accent-slate-900" />
                 <span>Auto</span>
               </label>
             </div>
             <div class="flex items-center gap-1.5">
-              <input id="editor-txid-input" data-bind="details.transactionId" type="text"
+              <input id="editor-rrn-input" data-bind="details.rrn" type="text"
                 class="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-mono text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
-              <button id="btn-randomize-txid" type="button" title="Randomize last digits"
-                aria-label="Randomize Transaction ID last digits"
+              <button id="btn-randomize-txid" type="button" title="Randomize RRN & APPC"
+                aria-label="Randomize RRN and APPC"
                 class="shrink-0 p-1.5 rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 active:scale-95 transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -284,24 +358,19 @@
               </button>
             </div>
           </div>
-          <div class="col-span-2">
-            <label class="block text-xs font-medium text-slate-600 mb-1">Payment Method</label>
-            <input data-bind="details.paymentMethod" type="text"
-              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">APPC</label>
+            <input id="editor-appc-input" data-bind="details.appc" type="text"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-mono text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Merchant Location</label>
-            <input data-bind="details.location" type="text"
-              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
-          </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Auth Code</label>
-            <input data-bind="details.authCode" type="text"
-              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
+            <label class="block text-xs font-medium text-slate-600 mb-1">MCC</label>
+            <input data-bind="details.mcc" type="text"
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-mono text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
           </div>
           <div class="col-span-2">
-            <label class="block text-xs font-medium text-slate-600 mb-1">Fee</label>
-            <input data-bind="details.fee" type="text"
+            <label class="block text-xs font-medium text-slate-600 mb-1">Additional information</label>
+            <input data-bind="details.additionalInfo" type="text"
               class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-slate-500 focus:ring-2 focus:ring-slate-100" />
           </div>
         </div>
@@ -371,13 +440,13 @@
        ========================================================= -->
   <main id="preview-stage" class="preview-backdrop flex-1 flex items-center justify-center p-6 lg:p-8 lg:h-screen lg:overflow-hidden">
 
-    <!-- Auto-Scaled Realistic Smartphone Frame -->
+    <!-- Auto-Scaled Frameless Mobile Screen -->
     <div id="phone-bezel" class="phone-bezel shrink-0">
       <div id="phone-screen"
-        class="relative w-[390px] h-[866px] rounded-[36px] bg-[#f7f8fb] overflow-hidden flex flex-col select-none">
+        class="relative w-[390px] min-h-[820px] bg-[#f7f8fb] overflow-hidden flex flex-col select-none">
 
-        <!-- 1. ANDROID STATUS BAR -->
-        <div id="ui-status-bar" class="bg-[#fafafa] px-6 pt-4 pb-3 flex items-center justify-between text-[#111318] z-20 shrink-0">
+        <!-- ANDROID STATUS BAR (toggleable) -->
+        <div id="ui-status-bar" class="bg-[#fafafa] px-6 pt-3.5 pb-2.5 flex items-center justify-between text-[#111318] z-20 shrink-0">
           <!-- Left: Time & Notification Icons -->
           <div class="flex items-center gap-2.5">
             <span id="ui-status-time" class="text-[13.5px] font-semibold tracking-tight leading-none">11:04</span>
@@ -422,16 +491,16 @@
               <div class="bg-[#181a1f] text-white text-[10px] font-bold leading-none px-[5.5px] py-[2.5px] rounded-[4.5px] min-w-[24px] text-center tracking-tight">
                 <span id="ui-battery">54</span>
               </div>
-              <div class="w-[2px] h-[5.5px] bg-[#181a1f]/55 rounded-r-sm ml-[1.5px]"></div>
+              <div class="w-[2px] h-[5.5px] bg-[#181a1f]/[0.55] rounded-r-sm ml-[1.5px]"></div>
             </div>
           </div>
         </div>
 
-        <!-- Scrollable Screen Content -->
-        <div class="flex-1 overflow-y-auto flex flex-col bg-[#f7f8fb]">
+        <!-- Screen Content -->
+        <div class="flex-1 flex flex-col bg-[#f7f8fb]">
 
-          <!-- 2. DARK SLATE-BLUE CURVED HERO HEADER -->
-          <div class="relative hero-gradient text-white pt-4 pb-[94px] px-5 overflow-hidden shrink-0">
+          <!-- 1. DARK SLATE-BLUE CURVED HERO HEADER -->
+          <div class="relative hero-gradient text-white pt-5 pb-[94px] px-5 overflow-hidden shrink-0">
             <!-- Subtle abstract sweeping light curves matching the screenshot -->
             <svg class="pointer-events-none absolute inset-0 w-full h-full opacity-[0.07]" viewBox="0 0 390 340" preserveAspectRatio="none">
               <path d="M-40,145 Q170,120 430,220 L430,340 L-40,340 Z" fill="#ffffff" />
@@ -453,7 +522,7 @@
             <!-- Metadata Row: Date • Time | [Icon] Status -->
             <div class="relative z-10 flex items-center justify-center gap-2 text-[13.5px] font-normal text-white/[0.86] mb-3.5">
               <div class="flex items-center gap-1.5">
-                <span id="ui-date">03.12.2026</span>
+                <span id="ui-date">18.10.2026</span>
                 <span class="opacity-85 text-[11px]">•</span>
                 <span id="ui-time">14:04</span>
               </div>
@@ -480,7 +549,7 @@
             </div>
 
             <!-- Split Bill Frosted Pill Button -->
-            <div class="relative z-10 flex justify-center">
+            <div id="ui-split-bill-wrap" class="relative z-10 flex justify-center">
               <button id="btn-split-bill" type="button"
                 class="inline-flex items-center gap-2 px-3.5 py-[7px] rounded-full bg-white/[0.19] hover:bg-white/[0.27] active:scale-[0.98] transition text-[13px] font-medium text-white/95 backdrop-blur-[2px]">
                 <svg class="w-[15px] h-[15px] text-white/95" fill="none" stroke="currentColor" stroke-width="1.65" viewBox="0 0 24 24">
@@ -517,7 +586,7 @@
               </div>
 
               <!-- Source Row -->
-              <div class="flex items-center justify-between mb-5">
+              <div class="flex items-center justify-between mb-3.5">
                 <span id="ui-source-label" class="text-[14.5px] font-medium text-[#22272d]">Source</span>
                 <span class="text-[14.5px] text-[#23282c] font-normal flex items-center gap-1.5">
                   <span class="text-[11px] leading-none">•</span>
@@ -525,43 +594,63 @@
                 </span>
               </div>
 
-              <!-- Expandable Details Trigger -->
-              <div class="flex justify-center mb-1">
+              <!-- Foreign Currency Conversion Rows (visible when currency != MDL) -->
+              <div id="ui-fx-rows" class="hidden space-y-3 mb-4">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[13.5px] font-normal text-[#2c3239]">Amount in card currency</span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[14px] text-[#22272d] font-normal">
+                      <span id="ui-card-amount">138.46</span>
+                      <span class="text-[#7c838f] ml-0.5">MDL</span>
+                    </span>
+                    <button id="btn-fx-info" type="button" aria-label="Exchange rate info"
+                      class="text-[#69707c] hover:text-[#22272d] transition">
+                      <svg class="w-[17px] h-[17px]" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="9.2" />
+                        <path stroke-linecap="round" d="M12 11v5m0-8.2h.01" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[13.5px] font-normal text-[#2c3239]">Exchange rate</span>
+                  <span id="ui-fx-rate-text" class="text-[14px] text-[#22272d] font-normal">1 USD=18.5070 MDL</span>
+                </div>
+              </div>
+
+              <!-- Expandable Extra Metadata Accordion (RRN, APPC, MCC, Additional information) -->
+              <div id="details-accordion" class="details-accordion">
+                <div>
+                  <div class="pt-4 pb-3 space-y-3 text-[13.5px] border-t border-[#eff1f5] mt-1">
+                    <div class="flex justify-between gap-2">
+                      <span class="text-[#2c3239] font-normal">RRN</span>
+                      <span id="ui-rrn" class="font-normal text-[#7a808c] text-right">629021340976</span>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                      <span class="text-[#2c3239] font-normal">APPC</span>
+                      <span id="ui-appc" class="font-normal text-[#7a808c] text-right">691416</span>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                      <span class="text-[#2c3239] font-normal">MCC</span>
+                      <span id="ui-mcc" class="font-normal text-[#7a808c] text-right">5311</span>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                      <span class="text-[#2c3239] font-normal">Additional information</span>
+                      <span id="ui-additional-info" class="font-normal text-[#7a808c] text-right">Dublin IE</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Expandable Details Trigger (Details ⌄ / Hide details ⌃) -->
+              <div class="flex justify-center mt-2 mb-1">
                 <button id="btn-toggle-details" type="button"
                   class="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-[14px] font-normal text-[#696971] hover:text-[#34393d] hover:bg-slate-50 transition">
-                  <span>Details</span>
+                  <span id="details-toggle-label">Details</span>
                   <svg id="details-chevron" class="w-3.5 h-3.5 text-[#696971] transition-transform duration-200 mt-[1px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                   </svg>
                 </button>
-              </div>
-
-              <!-- Expandable Extra Metadata Accordion -->
-              <div id="details-accordion" class="details-accordion">
-                <div>
-                  <div class="pt-3 pb-2 space-y-2.5 text-[13px] border-t border-[#eff1f5] mt-2">
-                    <div class="flex justify-between gap-2">
-                      <span class="text-[#696971]">Transaction ID</span>
-                      <span id="ui-tx-id" class="font-medium text-[#22272d] text-right">TXN-20261203-88412</span>
-                    </div>
-                    <div class="flex justify-between gap-2">
-                      <span class="text-[#696971]">Payment Method</span>
-                      <span id="ui-payment-method" class="font-medium text-[#22272d] text-right">Mastercard Debit •••• 3419</span>
-                    </div>
-                    <div class="flex justify-between gap-2">
-                      <span class="text-[#696971]">Merchant Location</span>
-                      <span id="ui-location" class="font-medium text-[#22272d] text-right">Dublin, IE</span>
-                    </div>
-                    <div class="flex justify-between gap-2">
-                      <span class="text-[#696971]">Auth Code</span>
-                      <span id="ui-auth-code" class="font-medium text-[#22272d] text-right">491028</span>
-                    </div>
-                    <div class="flex justify-between gap-2">
-                      <span class="text-[#696971]">Fee</span>
-                      <span id="ui-fee" class="font-medium text-[#22272d] text-right">0.00 MDL</span>
-                    </div>
-                  </div>
-                </div>
               </div>
 
               <!-- Divider -->
@@ -675,16 +764,23 @@
      * Single clean reactive state object.
      * Lift this schema directly into your own app.
      */
+    const BALANCE_OFFSET_MDL = 974.42;
+
     const DEFAULT_STATE = {
       header: {
         title: "Details",
-        date: "03.12.2026",
+        date: "18.10.2026",
         time: "14:04",
         status: "Pending", // "Pending" | "Completed" | "Declined" | "Refunded"
         amount: "403.00",
-        currency: "MDL",
+        currency: "MDL", // "MDL" | "EUR" | "USD"
+        cardCurrency: "MDL",
+        exchangeRate: "17.9146",
+        rateDate: "2026-10-18",
+        rateSource: "historical", // "historical" | "latest" | "custom" | "fallback" | "loading"
         balanceLabel: "Balance after transaction:",
-        balanceAfter: "462.23",
+        balanceAfter: "1 377.42",
+        showSplitBill: true,
         splitBillText: "Split Bill"
       },
       merchant: {
@@ -694,12 +790,11 @@
         category: "Miscellaneous"
       },
       details: {
-        transactionId: "TXN-20261203-88412",
-        autoRandomizeId: true,
-        paymentMethod: "Mastercard Debit •••• 3419",
-        location: "Dublin, IE",
-        authCode: "491028",
-        fee: "0.00 MDL"
+        rrn: "629021340976",
+        appc: "691416",
+        mcc: "5311",
+        additionalInfo: "Dublin IE",
+        autoRandomizeId: true
       },
       promo: {
         visible: true,
@@ -711,45 +806,198 @@
         action2Label: "Chat Support"
       },
       device: {
-        showStatusBar: true,
+        showStatusBar: false,
         statusBarTime: "11:04",
         battery: "54"
       }
     };
 
-    const STORAGE_KEY = "tx_details_split_editor_v2";
+    const MERCHANT_PRESETS = {
+      temu: {
+        merchantName: "Temu.com",
+        category: "Miscellaneous",
+        mcc: "5311",
+        additionalInfo: "Dublin IE",
+        status: "Pending",
+        showSplitBill: true,
+        currency: "MDL",
+        amount: "403.00",
+        balanceAfter: "462.23",
+        date: "18.10.2026",
+        time: "14:04",
+        expandDetails: false
+      },
+      aliexpress: {
+        merchantName: "aliexpress",
+        category: "Supermarkets and groceries",
+        mcc: "5311",
+        additionalInfo: "Luxembourg LU",
+        status: "Completed",
+        showSplitBill: false,
+        currency: "USD",
+        amount: "7.62",
+        balanceAfter: "4 616.45",
+        date: "18.10.2026",
+        time: "00:09",
+        expandDetails: true
+      }
+    };
 
-    /**
-     * Preserves the prefix/structure of a Transaction ID and replaces
-     * its trailing digits (4-6 digits, or the trailing numeric segment)
-     * with freshly generated, zero-padded random digits.
-     */
-    function randomizeTransactionId(id) {
-      const str = String(id || "TXN-20261203-00000").trim();
-      const match = str.match(/(\d+)$/);
+    const FALLBACK_RATES = {
+      USD: 18.5070,
+      EUR: 20.0297,
+      MDL: 1
+    };
 
-      const randomDigits = (len, prev) => {
-        let next = "";
-        for (let attempt = 0; attempt < 6; attempt++) {
-          next = "";
-          for (let i = 0; i < len; i++) {
-            next += Math.floor(Math.random() * 10);
-          }
-          if (next !== prev) break;
+    // Session cache of live rates fetched from open.er-api.com
+    const liveRatesCache = {
+      MDL: 1
+    };
+
+    const STORAGE_KEY = "tx_details_split_editor_v6";
+
+    function randomDigits(len, prev = "") {
+      let next = "";
+      for (let attempt = 0; attempt < 6; attempt++) {
+        next = "";
+        for (let i = 0; i < len; i++) {
+          next += Math.floor(Math.random() * 10);
         }
-        return next;
-      };
+        if (next !== prev) break;
+      }
+      return next;
+    }
 
+    function randomizeRrn(rrn) {
+      const str = String(rrn || "629021340976").trim();
+      const match = str.match(/(\d+)$/);
       if (match) {
         const trailing = match[1];
-        const replaceLen = trailing.length >= 4 ? Math.min(trailing.length, 6) : trailing.length;
+        const replaceLen = trailing.length >= 6 ? 6 : trailing.length;
         const prefix = str.slice(0, str.length - replaceLen);
-        const prevDigits = str.slice(str.length - replaceLen);
-        return prefix + randomDigits(replaceLen, prevDigits);
+        const prev = str.slice(str.length - replaceLen);
+        return prefix + randomDigits(replaceLen, prev);
+      }
+      return "629021" + randomDigits(6);
+    }
+
+    function randomizeAppc(appc) {
+      const str = String(appc || "691416").trim();
+      const len = /^\d+$/.test(str) ? str.length : 6;
+      return randomDigits(len, str);
+    }
+
+    function randomizeDaytimeTime(prev = "") {
+      let next = "";
+      for (let attempt = 0; attempt < 6; attempt++) {
+        const hour = 9 + Math.floor(Math.random() * 11); // 09..19 (daytime)
+        const min = Math.floor(Math.random() * 60);      // 00..59
+        next = `${String(hour).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
+        if (next !== prev) break;
+      }
+      return next;
+    }
+
+    function parseNumericAmount(val) {
+      const cleaned = String(val || "0").replace(/\s+/g, "").replace(",", ".").replace(/[^0-9.-]/g, "");
+      const num = parseFloat(cleaned);
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function formatSpaceNumber(num) {
+      const fixed = (Number.isFinite(num) ? num : 0).toFixed(2);
+      const [intPart, decPart] = fixed.split(".");
+      return intPart.replace(/\B(?=(\d{3})+(?!\d))/g, " ") + "." + decPart;
+    }
+
+    function parseDateToIso(dateStr) {
+      const s = String(dateStr || "").trim();
+      // Match DD.MM.YYYY or DD/MM/YYYY or DD-MM-YYYY
+      let m = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+      if (m) {
+        const dd = m[1].padStart(2, "0");
+        const mm = m[2].padStart(2, "0");
+        const yyyy = m[3];
+        const d = new Date(`${yyyy}-${mm}-${dd}T00:00:00Z`);
+        if (!Number.isNaN(d.getTime()) && d.getUTCMonth() + 1 === Number(mm) && d.getUTCDate() === Number(dd)) {
+          return `${yyyy}-${mm}-${dd}`;
+        }
+      }
+      // Match YYYY-MM-DD
+      m = s.match(/^(\d{4})[./-](\d{1,2})[./-](\d{1,2})$/);
+      if (m) {
+        const yyyy = m[1];
+        const mm = m[2].padStart(2, "0");
+        const dd = m[3].padStart(2, "0");
+        const d = new Date(`${yyyy}-${mm}-${dd}T00:00:00Z`);
+        if (!Number.isNaN(d.getTime()) && d.getUTCMonth() + 1 === Number(mm) && d.getUTCDate() === Number(dd)) {
+          return `${yyyy}-${mm}-${dd}`;
+        }
+      }
+      return null;
+    }
+
+    function formatIsoToDmy(iso) {
+      const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      return m ? `${m[3]}.${m[2]}.${m[1]}` : iso;
+    }
+
+    /**
+     * Queries historical exchange rate for a specific date (base -> MDL)
+     * via @fawazahmed0/currency-api (jsDelivr + pages.dev mirror), falling
+     * back to @latest if the requested date is unavailable.
+     */
+    async function fetchRateForDate(currency, dateStr, forceRefresh = false) {
+      const curr = (currency || "MDL").toUpperCase();
+      if (curr === "MDL") return { rate: 1, source: "historical", rateDate: "" };
+
+      const iso = parseDateToIso(dateStr);
+      const cacheKey = `${curr}:${iso || "latest"}`;
+      if (!forceRefresh && liveRatesCache[cacheKey]) {
+        return liveRatesCache[cacheKey];
       }
 
-      // Fallback if no trailing digits exist
-      return `${str}-${randomDigits(5, "")}`;
+      state.header.rateSource = "loading";
+      render(true);
+
+      const lower = curr.toLowerCase();
+      const candidates = [];
+      if (iso) {
+        candidates.push({
+          url: `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${iso}/v1/currencies/${lower}.json`,
+          source: "historical"
+        });
+        candidates.push({
+          url: `https://${iso}.currency-api.pages.dev/v1/currencies/${lower}.json`,
+          source: "historical"
+        });
+      }
+      candidates.push({
+        url: `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/${lower}.json`,
+        source: "latest"
+      });
+
+      for (const c of candidates) {
+        try {
+          const res = await fetch(c.url);
+          if (!res.ok) continue;
+          const data = await res.json();
+          const mdlRate = data && data[lower] && Number(data[lower].mdl);
+          if (mdlRate && Number.isFinite(mdlRate)) {
+            const result = {
+              rate: mdlRate,
+              source: c.source,
+              rateDate: data.date || iso || ""
+            };
+            liveRatesCache[cacheKey] = result;
+            return result;
+          }
+        } catch (err) {
+          console.warn(`Rate fetch failed (${c.url}):`, err);
+        }
+      }
+
+      return { rate: FALLBACK_RATES[curr] || 18.5, source: "fallback", rateDate: iso || "" };
     }
 
     function deepMerge(target, source) {
@@ -771,8 +1019,8 @@
       } catch (e) {
         console.warn("Failed to load saved state:", e);
       }
-      // Always randomize the last digits of Transaction ID on every page load
-      loaded.details.transactionId = randomizeTransactionId(loaded.details.transactionId);
+      loaded.details.rrn = randomizeRrn(loaded.details.rrn);
+      loaded.details.appc = randomizeAppc(loaded.details.appc);
       return loaded;
     }
 
@@ -811,9 +1059,9 @@
     function getStatusIconSVG(status) {
       const s = (status || "").toLowerCase();
       if (s === "completed") {
-        return `<svg class="w-3.5 h-3.5 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        return `<svg class="w-[17px] h-[17px] text-[#45bfa3]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="9" />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.5l2.2 2.2 4.8-5" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.4l2.3 2.3 4.8-5.2" />
         </svg>`;
       }
       if (s === "declined") {
@@ -834,13 +1082,31 @@
       </svg>`;
     }
 
+    function setDetailsOpen(isOpen) {
+      const acc = document.getElementById("details-accordion");
+      const chev = document.getElementById("details-chevron");
+      const lbl = document.getElementById("details-toggle-label");
+      acc.classList.toggle("open", isOpen);
+      chev.classList.toggle("rotate-180", isOpen);
+      lbl.textContent = isOpen ? "Hide details" : "Details";
+      setTimeout(scalePhoneFrame, 280);
+    }
+
     /**
      * Renders the phone preview, syncs editor inputs, and updates the JSON drawer.
      */
     function render(skipInputSync = false) {
       const { header, merchant, details, promo, actions, device } = state;
+      const curr = (header.currency || "MDL").toUpperCase();
+      const cardCurr = header.cardCurrency || "MDL";
+      const isForeign = curr !== cardCurr;
+      const rateNum = isForeign ? (parseNumericAmount(header.exchangeRate) || FALLBACK_RATES[curr] || 1) : 1;
+      const amountNum = parseNumericAmount(header.amount);
+      const spentMdl = amountNum * rateNum;
+      const cardAmountFormatted = formatSpaceNumber(spentMdl);
+      header.balanceAfter = formatSpaceNumber(spentMdl + BALANCE_OFFSET_MDL);
 
-      // Status bar
+      // Status bar (toggleable)
       document.getElementById("ui-status-bar").style.display = device.showStatusBar ? "flex" : "none";
       document.getElementById("ui-status-time").textContent = device.statusBarTime;
       document.getElementById("ui-battery").textContent = device.battery;
@@ -849,14 +1115,71 @@
       document.getElementById("ui-screen-title").textContent = header.title;
       document.getElementById("ui-date").textContent = header.date;
       document.getElementById("ui-time").textContent = header.time;
-      document.getElementById("ui-status-text").textContent = header.status;
+      const isCompleted = (header.status || "").toLowerCase() === "completed";
+      const statusTextEl = document.getElementById("ui-status-text");
+      statusTextEl.textContent = isCompleted ? "" : header.status;
+      statusTextEl.style.display = isCompleted ? "none" : "inline";
       document.getElementById("ui-status-icon").innerHTML = getStatusIconSVG(header.status);
       document.getElementById("ui-amount").textContent = header.amount;
-      document.getElementById("ui-currency").textContent = header.currency;
+      document.getElementById("ui-currency").textContent = curr;
       document.getElementById("ui-balance-label").textContent = header.balanceLabel;
       document.getElementById("ui-balance").textContent = header.balanceAfter;
-      document.getElementById("ui-balance-currency").textContent = header.currency;
+      document.getElementById("ui-balance-currency").textContent = cardCurr;
+
+      // Split Bill visibility
+      const splitWrap = document.getElementById("ui-split-bill-wrap");
+      splitWrap.style.display = header.showSplitBill ? "flex" : "none";
       document.getElementById("ui-split-bill-text").textContent = header.splitBillText;
+
+      // Currency toggle active button styles
+      document.querySelectorAll(".currency-btn").forEach((btn) => {
+        const active = btn.getAttribute("data-currency") === curr;
+        btn.className = active
+          ? "currency-btn py-1 rounded-md text-[11px] font-semibold bg-slate-900 text-white shadow-sm transition"
+          : "currency-btn py-1 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition";
+      });
+
+      // Foreign currency editor bar & phone preview rows
+      const fxBox = document.getElementById("fx-rate-box");
+      const fxRows = document.getElementById("ui-fx-rows");
+      fxBox.classList.toggle("hidden", !isForeign);
+      fxRows.classList.toggle("hidden", !isForeign);
+      if (isForeign) {
+        document.getElementById("fx-base-label").textContent = `1 ${curr} =`;
+        document.getElementById("editor-card-amount-preview").textContent = `${cardAmountFormatted} ${cardCurr}`;
+        document.getElementById("ui-card-amount").textContent = cardAmountFormatted;
+        const rateDisplay = Number.isFinite(rateNum) ? rateNum.toFixed(4) : header.exchangeRate;
+        document.getElementById("ui-fx-rate-text").textContent = `1 ${curr}=${rateDisplay} ${cardCurr}`;
+
+        const fxBadge = document.getElementById("fx-rate-badge");
+        const dateLabel = header.rateDate ? formatIsoToDmy(header.rateDate) : "";
+        if (header.rateSource === "loading") {
+          fxBadge.textContent = "Fetching...";
+          fxBadge.className = "inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-amber-50 text-amber-700 border border-amber-200";
+        } else if (header.rateSource === "historical") {
+          fxBadge.textContent = dateLabel ? `Rate on ${dateLabel}` : "Date rate";
+          fxBadge.className = "inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200";
+        } else if (header.rateSource === "latest" || header.rateSource === "live") {
+          fxBadge.textContent = dateLabel ? `Latest (${dateLabel})` : "Latest rate";
+          fxBadge.className = "inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-sky-50 text-sky-700 border border-sky-200";
+        } else if (header.rateSource === "fallback") {
+          fxBadge.textContent = "Offline fallback";
+          fxBadge.className = "inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-orange-50 text-orange-700 border border-orange-200";
+        } else {
+          fxBadge.textContent = "Custom";
+          fxBadge.className = "inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600 border border-slate-200";
+        }
+      }
+
+      // Merchant preset pill active highlight
+      const mLower = (merchant.name || "").trim().toLowerCase();
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        const key = btn.getAttribute("data-merchant-preset");
+        const isActive = (key === "temu" && mLower.includes("temu")) || (key === "aliexpress" && mLower.includes("aliexpress"));
+        btn.className = isActive
+          ? "preset-btn px-2 py-0.5 rounded-md text-[10.5px] font-semibold border border-slate-900 bg-slate-900 text-white transition"
+          : "preset-btn px-2 py-0.5 rounded-md text-[10.5px] font-semibold border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 transition";
+      });
 
       // Merchant & Account card
       document.getElementById("ui-merchant").textContent = merchant.name;
@@ -864,12 +1187,11 @@
       document.getElementById("ui-card-last4").textContent = merchant.cardLast4;
       document.getElementById("ui-category-text").textContent = merchant.category;
 
-      // Expandable Details
-      document.getElementById("ui-tx-id").textContent = details.transactionId;
-      document.getElementById("ui-payment-method").textContent = details.paymentMethod;
-      document.getElementById("ui-location").textContent = details.location;
-      document.getElementById("ui-auth-code").textContent = details.authCode;
-      document.getElementById("ui-fee").textContent = details.fee;
+      // Expandable Details (RRN, APPC, MCC, Additional information)
+      document.getElementById("ui-rrn").textContent = details.rrn;
+      document.getElementById("ui-appc").textContent = details.appc;
+      document.getElementById("ui-mcc").textContent = details.mcc;
+      document.getElementById("ui-additional-info").textContent = details.additionalInfo;
 
       // Update Auto-randomized badge state
       const autoBadge = document.getElementById("txid-auto-badge");
@@ -901,11 +1223,16 @@
           }
         });
       } else {
-        // Keep Transaction ID input synced if auto-randomized while editing another field
-        const txInput = document.getElementById("editor-txid-input");
-        if (txInput && document.activeElement !== txInput) {
-          txInput.value = details.transactionId;
-        }
+        const rrnInput = document.getElementById("editor-rrn-input");
+        if (rrnInput && document.activeElement !== rrnInput) rrnInput.value = details.rrn;
+        const appcInput = document.getElementById("editor-appc-input");
+        if (appcInput && document.activeElement !== appcInput) appcInput.value = details.appc;
+        const balInput = document.getElementById("editor-balance-input");
+        if (balInput) balInput.value = header.balanceAfter;
+        const timeInput = document.getElementById("editor-time-input");
+        if (timeInput && document.activeElement !== timeInput) timeInput.value = header.time;
+        const dateInput = document.getElementById("editor-date-input");
+        if (dateInput && document.activeElement !== dateInput) dateInput.value = header.date;
       }
 
       // Sync JSON drawer
@@ -915,15 +1242,186 @@
       }
 
       saveState();
+      requestAnimationFrame(scalePhoneFrame);
     }
 
-    // Key fields that trigger automatic Transaction ID re-randomization when edited
+    // Switch currency (MDL | EUR | USD), convert current amount, and query exchange rate for header.date
+    async function switchCurrency(nextCurrency, convertCurrentAmount = true) {
+      const next = nextCurrency.toUpperCase();
+      const prev = (state.header.currency || "MDL").toUpperCase();
+      if (next === prev && next === "MDL") return;
+
+      const prevRate = prev === "MDL" ? 1 : (parseNumericAmount(state.header.exchangeRate) || FALLBACK_RATES[prev] || 1);
+      const amountInMdl = parseNumericAmount(state.header.amount) * prevRate;
+
+      state.header.currency = next;
+
+      if (next === "MDL") {
+        if (convertCurrentAmount && prev !== "MDL") {
+          state.header.amount = amountInMdl.toFixed(2);
+        }
+        state.header.exchangeRate = "1.0000";
+        state.header.rateSource = "historical";
+        render();
+        showToast("Switched currency to MDL");
+        return;
+      }
+
+      const { rate, source, rateDate } = await fetchRateForDate(next, state.header.date);
+      state.header.exchangeRate = rate.toFixed(4);
+      state.header.rateSource = source;
+      state.header.rateDate = rateDate;
+      if (convertCurrentAmount && prev !== next) {
+        state.header.amount = (amountInMdl / rate).toFixed(2);
+      }
+      render();
+      const dLabel = rateDate ? formatIsoToDmy(rateDate) : state.header.date;
+      showToast(source === "historical"
+        ? `Rate on ${dLabel}: 1 ${next} = ${rate.toFixed(4)} MDL`
+        : source === "latest"
+          ? `Date unavailable — latest (${dLabel}): 1 ${next} = ${rate.toFixed(4)} MDL`
+          : `Offline fallback: 1 ${next} = ${rate.toFixed(4)} MDL`);
+    }
+
+    // Bind Currency 3-way toggle
+    document.querySelectorAll(".currency-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        switchCurrency(btn.getAttribute("data-currency"), true);
+      });
+    });
+
+    // Manual Refresh Date Rate button
+    document.getElementById("btn-refresh-fx").addEventListener("click", async () => {
+      const curr = (state.header.currency || "MDL").toUpperCase();
+      if (curr === "MDL") return;
+      const { rate, source, rateDate } = await fetchRateForDate(curr, state.header.date, true);
+      state.header.exchangeRate = rate.toFixed(4);
+      state.header.rateSource = source;
+      state.header.rateDate = rateDate;
+      render();
+      const dLabel = rateDate ? formatIsoToDmy(rateDate) : state.header.date;
+      showToast(source === "historical"
+        ? `Rate on ${dLabel}: 1 ${curr} = ${rate.toFixed(4)} MDL`
+        : source === "latest"
+          ? `Date unavailable — latest (${dLabel}): 1 ${curr} = ${rate.toFixed(4)} MDL`
+          : "Could not reach rate API — using fallback");
+    });
+
+    // Bind Merchant Preset buttons (Temu.com / aliexpress)
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const preset = MERCHANT_PRESETS[btn.getAttribute("data-merchant-preset")];
+        if (!preset) return;
+        state.merchant.name = preset.merchantName;
+        state.merchant.category = preset.category;
+        state.details.mcc = preset.mcc;
+        state.details.additionalInfo = preset.additionalInfo;
+        state.header.status = preset.status;
+        state.header.showSplitBill = preset.showSplitBill;
+        state.header.amount = preset.amount;
+        state.header.balanceAfter = preset.balanceAfter;
+        state.header.date = preset.date;
+        state.header.time = preset.time;
+        state.header.currency = preset.currency;
+
+        if (state.details.autoRandomizeId) {
+          state.details.rrn = randomizeRrn(state.details.rrn);
+          state.details.appc = randomizeAppc(state.details.appc);
+        }
+
+        setDetailsOpen(Boolean(preset.expandDetails));
+
+        if (preset.currency !== "MDL") {
+          const { rate, source, rateDate } = await fetchRateForDate(preset.currency, preset.date);
+          state.header.exchangeRate = rate.toFixed(4);
+          state.header.rateSource = source;
+          state.header.rateDate = rateDate;
+        }
+        render();
+        showToast(`Loaded ${preset.merchantName} preset`);
+      });
+    });
+
+    // Key fields that trigger automatic RRN & APPC re-randomization when edited
     const AUTO_RANDOMIZE_TRIGGERS = new Set([
       "header.date",
       "header.time",
       "header.amount",
       "merchant.name"
     ]);
+
+    // Debounced historical rate lookup when header.date changes
+    let dateRateTimer = null;
+    function scheduleDateRateLookup() {
+      clearTimeout(dateRateTimer);
+      const curr = (state.header.currency || "MDL").toUpperCase();
+      if (curr === "MDL") return;
+      if (!parseDateToIso(state.header.date)) return;
+      dateRateTimer = setTimeout(async () => {
+        const activeCurr = (state.header.currency || "MDL").toUpperCase();
+        if (activeCurr === "MDL") return;
+        const requestedDate = state.header.date;
+        const { rate, source, rateDate } = await fetchRateForDate(activeCurr, requestedDate);
+        // Ignore stale responses if date or currency changed while fetching
+        if (state.header.date !== requestedDate || state.header.currency !== activeCurr) return;
+        state.header.exchangeRate = rate.toFixed(4);
+        state.header.rateSource = source;
+        state.header.rateDate = rateDate;
+        render(true);
+        const fxInput = document.getElementById("editor-fx-input");
+        if (fxInput && document.activeElement !== fxInput) fxInput.value = state.header.exchangeRate;
+        const dLabel = rateDate ? formatIsoToDmy(rateDate) : requestedDate;
+        showToast(source === "historical"
+          ? `Rate for ${dLabel}: 1 ${activeCurr} = ${rate.toFixed(4)} MDL`
+          : source === "latest"
+            ? `No rate for ${requestedDate} — using latest (${dLabel})`
+            : "Offline fallback rate used");
+      }, 400);
+    }
+
+    // Adjust header.date by +/- days or +/- months (supports arrow buttons & mouse wheel)
+    function adjustDate(unit, delta) {
+      const iso = parseDateToIso(state.header.date) || "2026-10-18";
+      const [y, m, d] = iso.split("-").map(Number);
+      let nextDate;
+      if (unit === "month") {
+        // Clamp day to target month's last valid day (e.g. Oct 31 -> Nov 30)
+        const target = new Date(Date.UTC(y, (m - 1) + delta, 1));
+        const maxDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+        nextDate = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth(), Math.min(d, maxDay)));
+      } else {
+        nextDate = new Date(Date.UTC(y, m - 1, d + delta));
+      }
+      const dd = String(nextDate.getUTCDate()).padStart(2, "0");
+      const mm = String(nextDate.getUTCMonth() + 1).padStart(2, "0");
+      const yyyy = nextDate.getUTCFullYear();
+      state.header.date = `${dd}.${mm}.${yyyy}`;
+      if (state.details.autoRandomizeId) {
+        state.details.rrn = randomizeRrn(state.details.rrn);
+        state.details.appc = randomizeAppc(state.details.appc);
+      }
+      render(true);
+      scheduleDateRateLookup();
+    }
+
+    document.querySelectorAll("[data-date-step]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        adjustDate(btn.getAttribute("data-date-step"), Number(btn.getAttribute("data-delta")));
+      });
+    });
+
+    // Fast mouse-wheel scrolling on Day stepper, Date input, and Month stepper
+    function attachWheelStepper(el, unit) {
+      if (!el) return;
+      el.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 1 : -1; // scroll up = forward, scroll down = backward
+        adjustDate(unit, delta);
+      }, { passive: false });
+    }
+    attachWheelStepper(document.getElementById("stepper-day"), "day");
+    attachWheelStepper(document.getElementById("editor-date-input"), "day");
+    attachWheelStepper(document.getElementById("stepper-month"), "month");
 
     // Bind all left-panel inputs
     document.querySelectorAll("[data-bind]").forEach((el) => {
@@ -932,18 +1430,29 @@
         const path = el.getAttribute("data-bind");
         const val = el.type === "checkbox" ? el.checked : el.value;
         setByPath(state, path, val);
+        if (path === "header.exchangeRate") {
+          state.header.rateSource = "custom";
+        }
+        if (path === "header.amount") {
+          state.header.time = randomizeDaytimeTime(state.header.time);
+        }
         if (state.details.autoRandomizeId && AUTO_RANDOMIZE_TRIGGERS.has(path)) {
-          state.details.transactionId = randomizeTransactionId(state.details.transactionId);
+          state.details.rrn = randomizeRrn(state.details.rrn);
+          state.details.appc = randomizeAppc(state.details.appc);
         }
         render(true);
+        if (path === "header.date") {
+          scheduleDateRateLookup();
+        }
       });
     });
 
-    // Manual re-roll button for Transaction ID last digits
+    // Manual re-roll button for RRN & APPC
     document.getElementById("btn-randomize-txid").addEventListener("click", () => {
-      state.details.transactionId = randomizeTransactionId(state.details.transactionId);
+      state.details.rrn = randomizeRrn(state.details.rrn);
+      state.details.appc = randomizeAppc(state.details.appc);
       render();
-      showToast("Transaction ID randomized");
+      showToast("RRN & APPC randomized");
     });
 
     // Clicking Category box in phone focuses Category input on the left
@@ -992,7 +1501,9 @@
 
     document.getElementById("btn-reset").addEventListener("click", () => {
       state = structuredClone(DEFAULT_STATE);
-      state.details.transactionId = randomizeTransactionId(state.details.transactionId);
+      state.details.rrn = randomizeRrn(state.details.rrn);
+      state.details.appc = randomizeAppc(state.details.appc);
+      setDetailsOpen(false);
       render();
       showToast("Reset to default screenshot data");
     });
@@ -1003,16 +1514,18 @@
     function scalePhoneFrame() {
       const bezel = document.getElementById("phone-bezel");
       const stage = document.getElementById("preview-stage");
+      const contentH = bezel.offsetHeight || 820;
+      const contentW = bezel.offsetWidth || 390;
       if (window.innerWidth < 1024) {
         const availW = window.innerWidth - 32;
-        const scaleW = Math.min(1, availW / 410);
+        const scaleW = Math.min(1, availW / contentW);
         bezel.style.transform = `scale(${scaleW})`;
         return;
       }
-      const availH = stage.clientHeight - 48;
-      const availW = stage.clientWidth - 48;
-      const scale = Math.min(1, availH / 886, availW / 410);
-      bezel.style.transform = `scale(${Math.max(0.55, scale)})`;
+      const availH = stage.clientHeight - 32;
+      const availW = stage.clientWidth - 32;
+      const scale = Math.min(1, availH / contentH, availW / contentW);
+      bezel.style.transform = `scale(${Math.max(0.45, scale)})`;
     }
     window.addEventListener("resize", scalePhoneFrame);
 
@@ -1020,8 +1533,8 @@
     // EXPANDABLE DETAILS ACCORDION
     // =========================================================
     document.getElementById("btn-toggle-details").addEventListener("click", () => {
-      document.getElementById("details-accordion").classList.toggle("open");
-      document.getElementById("details-chevron").classList.toggle("rotate-180");
+      const isOpen = document.getElementById("details-accordion").classList.contains("open");
+      setDetailsOpen(!isOpen);
     });
 
     // =========================================================
@@ -1049,9 +1562,27 @@
       showToast("Back button tapped");
     });
 
+    // Foreign currency info modal
+    document.getElementById("btn-fx-info").addEventListener("click", () => {
+      const curr = (state.header.currency || "MDL").toUpperCase();
+      const cardCurr = state.header.cardCurrency || "MDL";
+      const rate = parseNumericAmount(state.header.exchangeRate) || FALLBACK_RATES[curr] || 1;
+      const amt = parseNumericAmount(state.header.amount);
+      openModal("Amount in card currency", `
+        <div class="space-y-3 text-xs leading-relaxed text-slate-600">
+          <p>This transaction was made in <strong>${curr}</strong> and converted to your card currency (<strong>${cardCurr}</strong>) at the applied exchange rate.</p>
+          <div class="bg-slate-50 rounded-xl p-3.5 space-y-2">
+            <div class="flex justify-between"><span>Original amount</span><strong class="text-slate-800">${amt.toFixed(2)} ${curr}</strong></div>
+            <div class="flex justify-between"><span>Exchange rate</span><strong class="text-slate-800">1 ${curr} = ${rate.toFixed(4)} ${cardCurr}</strong></div>
+            <div class="flex justify-between border-t border-slate-200 pt-2"><span>Charged to card</span><strong class="text-[#253846]">${formatSpaceNumber(amt * rate)} ${cardCurr}</strong></div>
+          </div>
+        </div>
+      `);
+    });
+
     // Split Bill Modal
     document.getElementById("btn-split-bill").addEventListener("click", () => {
-      const amt = parseFloat(String(state.header.amount).replace(/[^0-9.]/g, "")) || 0;
+      const amt = parseNumericAmount(state.header.amount);
       const curr = state.header.currency;
       openModal(state.header.splitBillText || "Split Bill", `
         <div class="space-y-4">
@@ -1085,11 +1616,13 @@
 
     // Installments Modal
     document.getElementById("ui-promo-card").addEventListener("click", () => {
-      const amt = parseFloat(String(state.header.amount).replace(/[^0-9.]/g, "")) || 0;
-      const curr = state.header.currency;
+      const curr = (state.header.currency || "MDL").toUpperCase();
+      const cardCurr = state.header.cardCurrency || "MDL";
+      const rate = curr === cardCurr ? 1 : (parseNumericAmount(state.header.exchangeRate) || FALLBACK_RATES[curr] || 1);
+      const amtMdl = parseNumericAmount(state.header.amount) * rate;
       openModal(state.promo.title || "Split in installments", `
         <div class="space-y-3">
-          <p class="text-xs text-slate-500">Repayment options for <strong>${state.merchant.name}</strong> (${amt.toFixed(2)} ${curr}):</p>
+          <p class="text-xs text-slate-500">Repayment options for <strong>${state.merchant.name}</strong> (${amtMdl.toFixed(2)} ${cardCurr}):</p>
           ${[3, 6, 12].map((m, i) => `
             <div class="flex items-center justify-between p-3.5 rounded-xl border ${i === 0 ? 'border-[#f58a15] bg-orange-50/40' : 'border-slate-200'}">
               <div>
@@ -1097,7 +1630,7 @@
                 <div class="text-xs text-slate-500">0% interest • Instant credit</div>
               </div>
               <div class="text-right">
-                <div class="font-bold text-[#f58a15]">${(amt / m).toFixed(2)} ${curr}</div>
+                <div class="font-bold text-[#f58a15]">${(amtMdl / m).toFixed(2)} ${cardCurr}</div>
                 <div class="text-[11px] text-slate-400">/ month</div>
               </div>
             </div>
@@ -1116,21 +1649,30 @@
     // Receipt Modal
     document.getElementById("btn-receipt").addEventListener("click", () => {
       const { header, merchant, details, actions } = state;
+      const curr = (header.currency || "MDL").toUpperCase();
+      const cardCurr = header.cardCurrency || "MDL";
+      const isForeign = curr !== cardCurr;
+      const rate = parseNumericAmount(header.exchangeRate) || FALLBACK_RATES[curr] || 1;
+      const cardAmt = formatSpaceNumber(parseNumericAmount(header.amount) * rate);
       openModal(actions.action1Label || "Receipt", `
         <div class="border border-dashed border-slate-300 rounded-2xl p-4 bg-slate-50/60 space-y-3">
           <div class="text-center border-b border-dashed border-slate-300 pb-3">
             <div class="text-[11px] uppercase tracking-wider text-slate-400">Digital Receipt</div>
             <div class="text-lg font-bold text-slate-800 mt-0.5">${merchant.name}</div>
-            <div class="text-2xl font-bold text-[#253846] mt-1">${header.amount} ${header.currency}</div>
+            <div class="text-2xl font-bold text-[#253846] mt-1">${header.amount} ${curr}</div>
             <div class="text-xs text-slate-500 mt-1">${header.date} • ${header.time} (${header.status})</div>
           </div>
           <div class="space-y-2 text-xs">
             <div class="flex justify-between"><span class="text-slate-500">${merchant.sourceLabel}</span><span class="font-medium text-slate-800">•••• ${merchant.cardLast4}</span></div>
+            ${isForeign ? `
+              <div class="flex justify-between"><span class="text-slate-500">Amount in card currency</span><span class="font-medium text-slate-800">${cardAmt} ${cardCurr}</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Exchange rate</span><span class="font-medium text-slate-800">1 ${curr}=${rate.toFixed(4)} ${cardCurr}</span></div>
+            ` : ""}
+            <div class="flex justify-between"><span class="text-slate-500">RRN</span><span class="font-medium text-slate-800">${details.rrn}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">APPC</span><span class="font-medium text-slate-800">${details.appc}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">MCC</span><span class="font-medium text-slate-800">${details.mcc}</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Additional information</span><span class="font-medium text-slate-800">${details.additionalInfo}</span></div>
             <div class="flex justify-between"><span class="text-slate-500">Category</span><span class="font-medium text-slate-800">${merchant.category}</span></div>
-            <div class="flex justify-between"><span class="text-slate-500">Transaction ID</span><span class="font-medium text-slate-800">${details.transactionId}</span></div>
-            <div class="flex justify-between"><span class="text-slate-500">Auth Code</span><span class="font-medium text-slate-800">${details.authCode}</span></div>
-            <div class="flex justify-between"><span class="text-slate-500">Location</span><span class="font-medium text-slate-800">${details.location}</span></div>
-            <div class="flex justify-between"><span class="text-slate-500">Fee</span><span class="font-medium text-slate-800">${details.fee}</span></div>
           </div>
         </div>
         <button id="btn-print-receipt" type="button" class="w-full mt-4 py-2.5 rounded-xl bg-[#1aa89c] text-white font-semibold hover:brightness-95 transition">
@@ -1146,7 +1688,7 @@
       openModal(actions.action2Label || "Chat Support", `
         <div class="space-y-3">
           <div class="bg-slate-100 rounded-2xl rounded-tl-sm p-3 text-xs text-slate-700 max-w-[85%]">
-            Hi! How can we help with your <strong>${header.amount} ${header.currency}</strong> transaction at <strong>${merchant.name}</strong> (${details.transactionId})?
+            Hi! How can we help with your <strong>${header.amount} ${header.currency}</strong> transaction at <strong>${merchant.name}</strong> (RRN ${details.rrn})?
           </div>
           <div id="chat-log" class="space-y-2"></div>
           <form id="chat-form" class="flex gap-2 pt-2">
@@ -1170,9 +1712,19 @@
       });
     });
 
-    // Initialize
+    // Initialize (and fetch historical rate for header.date if starting in EUR/USD)
     render();
     scalePhoneFrame();
+    if (state.header.currency && state.header.currency !== "MDL") {
+      fetchRateForDate(state.header.currency, state.header.date).then(({ rate, source, rateDate }) => {
+        if (state.header.rateSource !== "custom") {
+          state.header.exchangeRate = rate.toFixed(4);
+          state.header.rateSource = source;
+          state.header.rateDate = rateDate;
+          render();
+        }
+      });
+    }
   </script>
 </body>
 </html>
