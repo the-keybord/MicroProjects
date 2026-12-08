@@ -741,25 +741,6 @@ class FeedCoClient {
     await this.setSetting('admin_password_hash', { hash, updatedAt: new Date().toISOString() });
   }
 
-  async getImmichConfig() {
-    const saved = await this.getSetting('immich_config');
-    return {
-      url: (saved && saved.url) || '',
-      apiKey: (saved && saved.apiKey) || '',
-      useProxy: Boolean(saved && saved.useProxy)
-    };
-  }
-
-  async saveImmichConfig(cfg) {
-    const clean = {
-      url: String(cfg.url || '').trim().replace(/\/+$/, ''),
-      apiKey: String(cfg.apiKey || '').trim(),
-      useProxy: Boolean(cfg.useProxy)
-    };
-    await this.setSetting('immich_config', clean);
-    return clean;
-  }
-
   /**
    * Seeds the 4 default groups into PocketBase if the feedco_courses collection is currently empty.
    */
@@ -772,155 +753,6 @@ class FeedCoClient {
       created.push(await this.createCourse(c));
     }
     return created;
-  }
-}
-
-/**
- * Immich API Client — filters photos by group day_of_week & start_hour..end_hour (±buffer)
- */
-class ImmichClient {
-  constructor(cfg = {}) {
-    // Strip trailing slashes and any accidental trailing /api
-    this.url = String(cfg.url || '').trim().replace(/\/+$/, '').replace(/\/api$/i, '');
-    this.apiKey = String(cfg.apiKey || '').trim();
-    this.useProxy = Boolean(cfg.useProxy);
-    this.proxyUrl = cfg.proxyUrl || '../immich-proxy.php';
-  }
-
-  isConfigured() {
-    return Boolean(this.url && this.apiKey);
-  }
-
-  async _fetchDirect(path, options = {}) {
-    const method = options.method || 'GET';
-    const headers = Object.assign({ 'x-api-key': this.apiKey }, options.headers || {});
-    return fetch(`${this.url}${path}`, { method, headers, body: options.body });
-  }
-
-  async _fetchViaProxy(path, options = {}) {
-    const method = options.method || 'GET';
-    const headers = Object.assign({
-      'x-api-key': this.apiKey,
-      'x-immich-url': this.url,
-      'x-immich-path': path
-    }, options.headers || {});
-    const res = await fetch(this.proxyUrl, { method, headers, body: options.body });
-    // Detect static dev servers (like python -m http.server) returning raw PHP source
-    const ct = (res.headers.get('content-type') || '').toLowerCase();
-    if (ct.includes('php') || ct.includes('text/plain') || ct.includes('application/octet-stream')) {
-      const cloneTxt = await res.clone().text().catch(() => '');
-      if (cloneTxt.trimStart().startsWith('<?php')) {
-        throw new Error('immich-proxy.php is not executing (static server detected). Run on a PHP server (e.g. php -S localhost:8090 -t feedbackCourses) or deploy to your PHP host.');
-      }
-    }
-    return res;
-  }
-
-  async _request(path, options = {}) {
-    if (!this.isConfigured()) throw new Error('Immich URL and API Key are required');
-    let res;
-    if (this.useProxy) {
-      res = await this._fetchViaProxy(path, options);
-    } else {
-      try {
-        res = await this._fetchDirect(path, options);
-      } catch (directErr) {
-        // Likely CORS block from Immich — transparently fall back to immich-proxy.php
-        try {
-          res = await this._fetchViaProxy(path, options);
-        } catch (proxyErr) {
-          throw new Error(`Direct Immich fetch blocked (likely CORS): ${directErr.message}. Proxy fallback also failed: ${proxyErr.message}`);
-        }
-      }
-    }
-    if (!res.ok) {
-      const txt = await res.text().catch(() => '');
-      throw new Error(`Immich HTTP ${res.status}${txt ? ': ' + txt.slice(0, 140) : ''}`);
-    }
-    return res;
-  }
-
-  async ping() {
-    const res = await this._request('/api/server/ping');
-    return res.json();
-  }
-
-  /**
-   * Parses Immich's localDateTime (wall-clock camera time, e.g. "2026-11-21T10:35:00.000Z")
-   * without timezone shift so day-of-week & hour match the real lesson time.
-   */
-  static parseLocalTimestamp(asset) {
-    const raw = asset.localDateTime || asset.exifInfo?.dateTimeOriginal || asset.fileCreatedAt || '';
-    const m = String(raw).match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
-    if (!m) return null;
-    const y = Number(m[1]);
-    const mo = Number(m[2]);
-    const d = Number(m[3]);
-    const hh = Number(m[4]);
-    const mm = Number(m[5]);
-    const dt = new Date(Date.UTC(y, mo - 1, d, hh, mm));
-    return {
-      year: y,
-      month: mo,
-      day: d,
-      hour: hh,
-      minute: mm,
-      hourFloat: hh + mm / 60,
-      dayOfWeek: dt.getUTCDay(), // 0=Sun..6=Sat
-      dateKey: `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`,
-      timeStr: `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`
-    };
-  }
-
-  /**
-   * Fetches images from Immich in [takenAfter, takenBefore] and filters them to
-   * matching dayOfWeek + [startHour - bufferHours, endHour + bufferHours].
-   */
-  async searchLessonPhotos({ takenAfter, takenBefore, dayOfWeek, startHour, endHour, bufferHours = 1, filterBySchedule = true }) {
-    const matched = [];
-    let page = 1;
-    const maxPages = 5;
-
-    while (page <= maxPages) {
-      const res = await this._request('/api/search/metadata', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          type: 'IMAGE',
-          takenAfter,
-          takenBefore,
-          size: 500,
-          page,
-          order: 'desc'
-        })
-      });
-      const data = await res.json();
-      const items = (data && data.assets && data.assets.items) || [];
-      if (items.length === 0) break;
-
-      for (const asset of items) {
-        const ts = ImmichClient.parseLocalTimestamp(asset);
-        if (!ts) continue;
-        if (filterBySchedule) {
-          if (dayOfWeek !== null && dayOfWeek !== undefined && ts.dayOfWeek !== Number(dayOfWeek)) continue;
-          const minH = Math.max(0, Number(startHour) - Number(bufferHours));
-          const maxH = Math.min(24, Number(endHour) + Number(bufferHours));
-          if (ts.hourFloat < minH || ts.hourFloat > maxH) continue;
-        }
-        matched.push({ asset, ts });
-      }
-
-      const nextPage = data?.assets?.nextPage;
-      if (!nextPage) break;
-      page = Number(nextPage) || (page + 1);
-    }
-
-    return matched;
-  }
-
-  async fetchThumbnailBlob(assetId, size = 'thumbnail') {
-    const res = await this._request(`/api/assets/${encodeURIComponent(assetId)}/thumbnail?size=${encodeURIComponent(size)}`);
-    return res.blob();
   }
 }
 
@@ -951,7 +783,6 @@ function compressImageToDataUrl(file, maxDim = 1000, quality = 0.78) {
 }
 
 window.FeedCoClient = FeedCoClient;
-window.ImmichClient = ImmichClient;
 window.FEEDCO_CONFIG = FEEDCO_CONFIG;
 window.I18N = I18N;
 window.MONTH_NAMES = MONTH_NAMES;
