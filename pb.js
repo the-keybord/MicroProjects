@@ -780,7 +780,8 @@ class FeedCoClient {
  */
 class ImmichClient {
   constructor(cfg = {}) {
-    this.url = String(cfg.url || '').trim().replace(/\/+$/, '');
+    // Strip trailing slashes and any accidental trailing /api
+    this.url = String(cfg.url || '').trim().replace(/\/+$/, '').replace(/\/api$/i, '');
     this.apiKey = String(cfg.apiKey || '').trim();
     this.useProxy = Boolean(cfg.useProxy);
     this.proxyUrl = cfg.proxyUrl || '../immich-proxy.php';
@@ -790,16 +791,48 @@ class ImmichClient {
     return Boolean(this.url && this.apiKey);
   }
 
+  async _fetchDirect(path, options = {}) {
+    const method = options.method || 'GET';
+    const headers = Object.assign({ 'x-api-key': this.apiKey }, options.headers || {});
+    return fetch(`${this.url}${path}`, { method, headers, body: options.body });
+  }
+
+  async _fetchViaProxy(path, options = {}) {
+    const method = options.method || 'GET';
+    const headers = Object.assign({
+      'x-api-key': this.apiKey,
+      'x-immich-url': this.url,
+      'x-immich-path': path
+    }, options.headers || {});
+    const res = await fetch(this.proxyUrl, { method, headers, body: options.body });
+    // Detect static dev servers (like python -m http.server) returning raw PHP source
+    const ct = (res.headers.get('content-type') || '').toLowerCase();
+    if (ct.includes('php') || ct.includes('text/plain') || ct.includes('application/octet-stream')) {
+      const cloneTxt = await res.clone().text().catch(() => '');
+      if (cloneTxt.trimStart().startsWith('<?php')) {
+        throw new Error('immich-proxy.php is not executing (static server detected). Run on a PHP server (e.g. php -S localhost:8090 -t feedbackCourses) or deploy to your PHP host.');
+      }
+    }
+    return res;
+  }
+
   async _request(path, options = {}) {
     if (!this.isConfigured()) throw new Error('Immich URL and API Key are required');
-    const method = options.method || 'GET';
-    const fetchUrl = this.useProxy ? this.proxyUrl : `${this.url}${path}`;
-    const headers = Object.assign({ 'x-api-key': this.apiKey }, options.headers || {});
+    let res;
     if (this.useProxy) {
-      headers['x-immich-url'] = this.url;
-      headers['x-immich-path'] = path;
+      res = await this._fetchViaProxy(path, options);
+    } else {
+      try {
+        res = await this._fetchDirect(path, options);
+      } catch (directErr) {
+        // Likely CORS block from Immich — transparently fall back to immich-proxy.php
+        try {
+          res = await this._fetchViaProxy(path, options);
+        } catch (proxyErr) {
+          throw new Error(`Direct Immich fetch blocked (likely CORS): ${directErr.message}. Proxy fallback also failed: ${proxyErr.message}`);
+        }
+      }
     }
-    const res = await fetch(fetchUrl, { method, headers, body: options.body });
     if (!res.ok) {
       const txt = await res.text().catch(() => '');
       throw new Error(`Immich HTTP ${res.status}${txt ? ': ' + txt.slice(0, 140) : ''}`);
