@@ -334,6 +334,29 @@ class FeedCoClient {
     } catch { /* ignore */ }
   }
 
+  _readLocal() {
+    try {
+      const raw = localStorage.getItem(this.localStoreKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.courses) && Array.isArray(parsed.reports)) {
+          return parsed;
+        }
+      }
+    } catch { /* ignore */ }
+    const seed = buildInitialGroupsData();
+    this._writeLocal(seed);
+    return seed;
+  }
+
+  _writeLocal(data) {
+    try {
+      localStorage.setItem(this.localStoreKey, JSON.stringify(data));
+    } catch (e) {
+      console.warn('Local storage quota exceeded:', e);
+    }
+  }
+
   isAdminAuthenticated() {
     if (this.mode === 'pocketbase') {
       return Boolean(this.token && this._isTokenFresh(this.token));
