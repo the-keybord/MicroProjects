@@ -1,0 +1,6 @@
+DirectoryIndex index.html index.php
+Options -Indexes
+
+<FilesMatch "^\.pb_token\.json$|^\.env">
+  Require all denied
+</FilesMatch>

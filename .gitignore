@@ -1,0 +1,22 @@
+# Secrets and environment configuration
+.env
+.env.*
+!.env.example
+config.local.php
+config.local.*
+*credential*
+*.secret
+*.key
+.pb_token.json
+
+# Operating System Files
+Thumbs.db
+[Dd]esktop.ini
+.DS_Store
+
+# Editor / IDE directories
+.vscode/
+.idea/
+
+# Logs
+*.log

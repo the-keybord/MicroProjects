@@ -1,0 +1,214 @@
+[
+  {
+    "id": "feedco_courses_coll",
+    "name": "feedco_courses",
+    "type": "base",
+    "system": false,
+    "schema": [
+      {
+        "name": "title",
+        "type": "text",
+        "required": true,
+        "presentable": true
+      },
+      {
+        "name": "course_name",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "schedule",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "day_of_week",
+        "type": "number",
+        "required": false,
+        "options": {
+          "min": 0,
+          "max": 6
+        }
+      },
+      {
+        "name": "start_hour",
+        "type": "number",
+        "required": false,
+        "options": {
+          "min": 0,
+          "max": 23
+        }
+      },
+      {
+        "name": "end_hour",
+        "type": "number",
+        "required": false,
+        "options": {
+          "min": 0,
+          "max": 24
+        }
+      },
+      {
+        "name": "language",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "teacher",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "age_group",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "accent_color",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "share_token",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "description",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "is_active",
+        "type": "bool",
+        "required": false
+      }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_feedco_courses_token ON feedco_courses (share_token)"
+    ],
+    "listRule": "@request.auth.email = 'feedco@zece.info' || @request.query.filter ~ 'share_token='",
+    "viewRule": "@request.auth.email = 'feedco@zece.info' || share_token != ''",
+    "createRule": "@request.auth.email = 'feedco@zece.info'",
+    "updateRule": "@request.auth.email = 'feedco@zece.info'",
+    "deleteRule": "@request.auth.email = 'feedco@zece.info'"
+  },
+  {
+    "id": "feedco_reports_coll",
+    "name": "feedco_reports",
+    "type": "base",
+    "system": false,
+    "schema": [
+      {
+        "name": "course",
+        "type": "relation",
+        "required": true,
+        "options": {
+          "collectionId": "feedco_courses_coll",
+          "cascadeDelete": true,
+          "minSelect": 1,
+          "maxSelect": 1
+        }
+      },
+      {
+        "name": "year",
+        "type": "number",
+        "required": true
+      },
+      {
+        "name": "month",
+        "type": "number",
+        "required": true,
+        "options": {
+          "min": 1,
+          "max": 12
+        }
+      },
+      {
+        "name": "month_key",
+        "type": "text",
+        "required": true,
+        "presentable": true
+      },
+      {
+        "name": "headline",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "summary",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "highlights",
+        "type": "json",
+        "required": false
+      },
+      {
+        "name": "photos",
+        "type": "file",
+        "required": false,
+        "options": {
+          "maxSelect": 30,
+          "maxSize": 10485760,
+          "mimeTypes": [
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+            "image/gif"
+          ],
+          "thumbs": [
+            "480x360",
+            "1200x0"
+          ]
+        }
+      },
+      {
+        "name": "photo_urls",
+        "type": "json",
+        "required": false
+      },
+      {
+        "name": "published",
+        "type": "bool",
+        "required": false
+      }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_feedco_reports_course_month ON feedco_reports (course, month_key)"
+    ],
+    "listRule": "@request.auth.email = 'feedco@zece.info' || published = true",
+    "viewRule": "@request.auth.email = 'feedco@zece.info' || published = true",
+    "createRule": "@request.auth.email = 'feedco@zece.info'",
+    "updateRule": "@request.auth.email = 'feedco@zece.info'",
+    "deleteRule": "@request.auth.email = 'feedco@zece.info'"
+  },
+  {
+    "id": "feedco_settings_coll",
+    "name": "feedco_settings",
+    "type": "base",
+    "system": false,
+    "schema": [
+      {
+        "name": "key",
+        "type": "text",
+        "required": true,
+        "presentable": true
+      },
+      {
+        "name": "value",
+        "type": "json",
+        "required": false
+      }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX idx_feedco_settings_key ON feedco_settings (key)"
+    ],
+    "listRule": "@request.auth.email = 'feedco@zece.info'",
+    "viewRule": "@request.auth.email = 'feedco@zece.info'",
+    "createRule": "@request.auth.email = 'feedco@zece.info'",
+    "updateRule": "@request.auth.email = 'feedco@zece.info'",
+    "deleteRule": "@request.auth.email = 'feedco@zece.info'"
+  }
+]

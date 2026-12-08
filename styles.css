@@ -1,0 +1,123 @@
+/* feedbackCourses — Shared Visual System */
+:root {
+  --bg-page: #f6f8fc;
+  --bg-card: #ffffff;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --border-soft: #e2e8f0;
+  --accent: #2563eb;
+  --radius-card: 20px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  -webkit-font-smoothing: antialiased;
+  margin: 0;
+}
+
+/* Smooth glass sticky header */
+.glass-bar {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Soft elevated report card */
+.feedco-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  border-radius: var(--radius-card);
+  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.045);
+}
+
+/* Horizontal swipeable gallery strip */
+.swipe-strip {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+}
+.swipe-strip::-webkit-scrollbar {
+  display: none;
+}
+.swipe-slide {
+  scroll-snap-align: center;
+  flex: 0 0 84%;
+}
+@media (min-width: 640px) {
+  .swipe-slide {
+    flex: 0 0 60%;
+  }
+}
+
+/* Photo grid hover polish */
+.gallery-tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #e2e8f0;
+  aspect-ratio: 4 / 3;
+  cursor: pointer;
+}
+.gallery-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gallery-tile:hover img {
+  transform: scale(1.04);
+}
+
+/* Fullscreen swipeable lightbox */
+.lightbox-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(8, 12, 22, 0.94);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  touch-action: pan-y;
+}
+.lightbox-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.lightbox-img {
+  max-height: 74vh;
+  max-width: 92vw;
+  object-fit: contain;
+  border-radius: 12px;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition: transform 0.18s ease-out, opacity 0.18s ease-out;
+}
+
+/* Dropzone active state in Admin */
+.dropzone.drag-over {
+  border-color: #2563eb;
+  background-color: #eff6ff;
+}
+
+/* Subtle prose spacing for big monthly course narrative */
+.report-prose p {
+  margin: 0 0 1rem 0;
+  line-height: 1.75;
+  color: #1e293b;
+}
+.report-prose p:last-child {
+  margin-bottom: 0;
+}
