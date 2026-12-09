@@ -82,7 +82,7 @@ function feedco_e(string $s): string {
 $html = file_get_contents(__DIR__ . '/index.html');
 $token = trim((string)($_GET['g'] ?? $_GET['token'] ?? ''));
 
-if ($token !== '' && preg_match('/^[A-Za-z0-9_-]{4,80}$/', $token)) {
+if ($token !== '' && preg_match('/^[A-Za-z0-9_-]{4,140}$/', $token)) {
     $filter = rawurlencode("share_token='" . str_replace("'", "\\'", $token) . "'");
     $courseData = feedco_pb_get_json("/api/collections/feedco_courses/records?filter={$filter}&perPage=1");
     $course = $courseData['items'][0] ?? null;

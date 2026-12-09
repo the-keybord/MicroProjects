@@ -143,9 +143,42 @@ function slugifyCourseName(text) {
     .slice(0, 36) || 'course';
 }
 
-function generateCourseShareToken(name, randomLen = 12) {
-  const slug = slugifyCourseName(name);
-  return `${generateShareToken(randomLen)}-${slug}`;
+function extractLastName(teacher) {
+  const parts = String(teacher || '').trim().split(/\s+/).filter(Boolean);
+  return parts.length > 0 ? parts[parts.length - 1] : '';
+}
+
+function generateCourseShareToken(courseOrName, randomLen = 6) {
+  const shortDays = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+  let name = '';
+  let teacherLast = '';
+  let dayPart = '';
+  let hourPart = '';
+
+  if (courseOrName && typeof courseOrName === 'object') {
+    name = courseOrName.title || courseOrName.course_name || 'course';
+    teacherLast = extractLastName(courseOrName.teacher);
+    if (courseOrName.day_of_week !== undefined && courseOrName.day_of_week !== '') {
+      dayPart = shortDays[Number(courseOrName.day_of_week)] || '';
+    }
+    if (courseOrName.start_hour !== undefined && courseOrName.start_hour !== '') {
+      const sh = Number(courseOrName.start_hour);
+      const eh = courseOrName.end_hour !== undefined && courseOrName.end_hour !== '' ? Number(courseOrName.end_hour) : '';
+      hourPart = eh !== '' ? `${sh}-${eh}` : `${sh}h`;
+    }
+  } else {
+    name = String(courseOrName || 'course');
+  }
+
+  const segments = [
+    generateShareToken(randomLen),
+    slugifyCourseName(name),
+    teacherLast ? slugifyCourseName(teacherLast) : '',
+    dayPart,
+    hourPart
+  ].filter(Boolean);
+
+  return segments.join('-');
 }
 
 async function hashPassword(plain) {
@@ -193,7 +226,7 @@ function buildInitialGroupsData() {
       teacher: '',
       age_group: '',
       accent_color: '#2563eb',
-      share_token: 'rf2s7k9m4p2x-robot-factory-2',
+      share_token: 'rf2s7k-robot-factory-2-sat-10-12',
       description: 'Grupa de sâmbătă dimineață (10:00–12:00).',
       is_active: true,
       created: new Date().toISOString()
@@ -210,7 +243,7 @@ function buildInitialGroupsData() {
       teacher: '',
       age_group: '',
       accent_color: '#0d9488',
-      share_token: 'rmro5n8c3w6y-robomaker-ro',
+      share_token: 'rmro5n-robomaker-ro-sat-12-14',
       description: 'Grupa RoboMaker (limba română), sâmbătă 12:00–14:00.',
       is_active: true,
       created: new Date().toISOString()
@@ -227,7 +260,7 @@ function buildInitialGroupsData() {
       teacher: '',
       age_group: '',
       accent_color: '#7c3aed',
-      share_token: 'rf1a4b9e2j7u-robot-factory-1',
+      share_token: 'rf1a4b-robot-factory-1-sat-14-16',
       description: 'Grupa de sâmbătă după-amiază (14:00–16:00).',
       is_active: true,
       created: new Date().toISOString()
@@ -244,7 +277,7 @@ function buildInitialGroupsData() {
       teacher: '',
       age_group: '',
       accent_color: '#ea580c',
-      share_token: 'rmru8z3f6k2v-robomaker-ru',
+      share_token: 'rmru8z-robomaker-ru-sun-12-14',
       description: 'Группа RoboMaker (русский язык), воскресенье 12:00–14:00.',
       is_active: true,
       created: new Date().toISOString()
@@ -537,7 +570,14 @@ class FeedCoClient {
       teacher: String(payload.teacher || '').trim(),
       age_group: String(payload.age_group || '').trim(),
       accent_color: payload.accent_color || '#2563eb',
-      share_token: payload.share_token || generateCourseShareToken(payload.title || payload.course_name),
+      share_token: payload.share_token || generateCourseShareToken({
+        title: payload.title,
+        course_name: payload.course_name,
+        teacher: payload.teacher,
+        day_of_week: dayOfWeek,
+        start_hour: startHour,
+        end_hour: endHour
+      }),
       description: String(payload.description || '').trim(),
       is_active: payload.is_active !== false
     };

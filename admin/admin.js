@@ -382,7 +382,7 @@
     if (!confirm('Reset this group\'s link to a new <random>-<course-name> URL? Parents using the previous link will need the new URL.')) return;
     try {
       const updated = await pb.updateCourse(course.id, {
-        share_token: generateCourseShareToken(course.title || course.course_name)
+        share_token: generateCourseShareToken(course)
       });
       const idx = courses.findIndex((c) => c.id === course.id);
       if (idx !== -1) courses[idx] = updated;
@@ -404,7 +404,7 @@
     try {
       for (const c of courses) {
         const updated = await pb.updateCourse(c.id, {
-          share_token: generateCourseShareToken(c.title || c.course_name)
+          share_token: generateCourseShareToken(c)
         });
         const idx = courses.findIndex((x) => x.id === c.id);
         if (idx !== -1) courses[idx] = updated;
