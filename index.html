@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Course Monthly Report — feedbackCourses</title>
   <!-- FEEDCO_OG_META -->
   <meta name="description" content="Private monthly course progress report and photo gallery for parents." />
@@ -33,10 +33,15 @@
 
       <!-- Current Month Display + Jump Selector -->
       <div class="flex flex-col items-center min-w-0">
-        <div class="flex items-center gap-2">
-          <select id="month-select" aria-label="Select month"
-            class="appearance-none bg-transparent text-center font-bold text-[15px] sm:text-[17px] text-slate-900 cursor-pointer focus:outline-none pr-1">
-          </select>
+        <div class="flex items-center gap-1.5">
+          <div class="relative inline-flex items-center">
+            <select id="month-select" aria-label="Select month"
+              class="appearance-none bg-transparent text-center font-bold text-[15px] sm:text-[17px] text-slate-900 cursor-pointer focus:outline-none pr-4">
+            </select>
+            <svg class="pointer-events-none w-3.5 h-3.5 text-slate-400 -ml-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
           <span id="latest-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
             Latest
           </span>
@@ -237,7 +242,7 @@
     </div>
 
     <!-- Bottom caption & thumbnails -->
-    <div class="px-4 py-4 space-y-3 shrink-0 text-center">
+    <div class="px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-3 shrink-0 text-center">
       <p id="lb-caption" class="text-xs sm:text-sm text-white/85 min-h-[1.25rem]"></p>
       <div id="lb-thumbs" class="flex items-center justify-center gap-2 overflow-x-auto pb-1"></div>
     </div>
