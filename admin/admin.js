@@ -282,7 +282,7 @@
     $('gf-end-hour').value = course && course.end_hour !== undefined ? String(course.end_hour) : '12';
     $('gf-lang').value = (course && course.language) || 'ro';
     $('gf-schedule').value = course ? (course.schedule || '') : '';
-    $('gf-teacher').value = course ? (course.teacher || '') : '';
+    $('gf-teacher').value = course ? (course.teacher || '') : ((pb.user && pb.user.name) || '');
     $('gf-age').value = course ? (course.age_group || '') : '';
     const col = (course && course.accent_color) || '#2563eb';
     $('gf-color').value = col;
@@ -601,6 +601,15 @@
     $('view-login').classList.add('hidden');
     $('view-admin').classList.remove('hidden');
     updateBackendBadge();
+    const badge = $('adm-user-badge');
+    if (pb.user && (pb.user.name || pb.user.email)) {
+      badge.textContent = pb.isSuperAdmin()
+        ? `${pb.user.email} (Admin)`
+        : (pb.user.name || pb.user.email);
+      badge.classList.remove('hidden');
+    } else {
+      badge.classList.add('hidden');
+    }
     courses = await pb.seedDefaultGroupsIfEmpty();
     renderCoursesList();
     if (courses.length > 0) {
@@ -610,69 +619,91 @@
     }
   }
 
-  let isFirstRunLocalSetup = false;
+  let authTab = 'signin'; // 'signin' | 'register'
+
+  function setAuthTab(tab) {
+    authTab = tab;
+    const isReg = tab === 'register';
+    $('tab-signin').className = !isReg
+      ? 'py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs transition'
+      : 'py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition';
+    $('tab-register').className = isReg
+      ? 'py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs transition'
+      : 'py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-900 transition';
+    $('register-name-wrap').classList.toggle('hidden', !isReg);
+    $('login-name').required = isReg;
+    $('login-confirm-wrap').classList.toggle('hidden', !isReg);
+    $('login-password-confirm').required = isReg;
+    $('login-submit-btn').textContent = isReg ? 'Create Account & Enter' : 'Sign In';
+    $('login-error').classList.add('hidden');
+  }
+
+  $('tab-signin').addEventListener('click', () => setAuthTab('signin'));
+  $('tab-register').addEventListener('click', () => setAuthTab('register'));
+
+  $('btn-google-auth').addEventListener('click', () => {
+    try {
+      const redirectUrl = window.location.origin + window.location.pathname;
+      pb.startOAuthLogin('google', redirectUrl);
+    } catch (err) {
+      $('login-error').textContent = err.message;
+      $('login-error').classList.remove('hidden');
+    }
+  });
 
   function configureLoginScreen() {
-    if (pb.mode === 'pocketbase') {
-      isFirstRunLocalSetup = false;
-      $('login-heading').textContent = 'feedbackCourses Admin';
-      $('login-subtitle').innerHTML = 'Sign in with your <code class="text-slate-700 font-semibold">feedco@zece.info</code> PocketBase password.';
-      $('login-confirm-wrap').classList.add('hidden');
-      $('login-password-confirm').required = false;
-      $('login-submit-btn').textContent = 'Sign In';
-      $('login-mode-hint').textContent = 'PocketBase Auth (db.zece.info)';
-    } else if (!pb.hasLocalAdminPassword()) {
-      isFirstRunLocalSetup = true;
-      $('login-heading').textContent = 'Set Your Admin Password';
-      $('login-subtitle').textContent = 'First-time local setup: choose a password to protect your admin panel (never stored in Git).';
-      $('login-confirm-wrap').classList.remove('hidden');
-      $('login-password-confirm').required = true;
-      $('login-submit-btn').textContent = 'Save Password & Enter';
-      $('login-mode-hint').textContent = 'Local Mode (SHA-256 hash only)';
-    } else {
-      isFirstRunLocalSetup = false;
-      $('login-heading').textContent = 'feedbackCourses Admin';
-      $('login-subtitle').textContent = 'Enter your admin password to manage courses, monthly reports, and private parent links.';
-      $('login-confirm-wrap').classList.add('hidden');
-      $('login-password-confirm').required = false;
-      $('login-submit-btn').textContent = 'Sign In';
-      $('login-mode-hint').textContent = 'Local Mode (SHA-256 verified)';
-    }
+    $('login-mode-hint').textContent = pb.mode === 'pocketbase'
+      ? 'PocketBase Auth (db.zece.info)'
+      : 'Local Mode (import pb_schema.json for cloud)';
+    const hasGoogle = pb.oauthProviders.some((p) => p.name === 'google');
+    $('google-auth-wrap').classList.toggle('hidden', !hasGoogle);
   }
 
   $('login-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const email = $('login-email').value.trim();
     const pass = $('login-password').value;
     const errEl = $('login-error');
     const btn = $('login-submit-btn');
     errEl.classList.add('hidden');
 
-    if (isFirstRunLocalSetup) {
+    if (authTab === 'register') {
+      const name = $('login-name').value.trim();
       const confirmPass = $('login-password-confirm').value;
       if (pass !== confirmPass) {
         errEl.textContent = 'Passwords do not match.';
         errEl.classList.remove('hidden');
         return;
       }
-      await pb.setupLocalAdminPassword(pass);
-      $('login-password').value = '';
-      $('login-password-confirm').value = '';
-      await enterAdmin();
+      btn.disabled = true;
+      btn.textContent = 'Creating account...';
+      try {
+        await pb.registerWithEmail({ name, email, password: pass });
+        $('login-password').value = '';
+        $('login-password-confirm').value = '';
+        await enterAdmin();
+      } catch (err) {
+        errEl.textContent = err.message || 'Registration failed.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Create Account & Enter';
+      }
       return;
     }
 
     btn.disabled = true;
     btn.textContent = 'Signing in...';
     try {
-      await pb.loginAdmin(pass);
+      await pb.loginAdmin(email, pass);
       $('login-password').value = '';
       await enterAdmin();
     } catch (err) {
-      errEl.textContent = err.message || 'Incorrect password. Please try again.';
+      errEl.textContent = err.message || 'Invalid email or password.';
       errEl.classList.remove('hidden');
     } finally {
       btn.disabled = false;
-      btn.textContent = isFirstRunLocalSetup ? 'Save Password & Enter' : 'Sign In';
+      btn.textContent = 'Sign In';
     }
   });
 
@@ -680,11 +711,20 @@
     pb.logout();
     $('view-admin').classList.add('hidden');
     $('view-login').classList.remove('hidden');
+    setAuthTab('signin');
     configureLoginScreen();
   });
 
   async function boot() {
     await pb.init();
+    await pb.loadAuthMethods();
+    try {
+      await pb.completeOAuthCallback();
+    } catch (err) {
+      $('login-error').textContent = err.message;
+      $('login-error').classList.remove('hidden');
+    }
+    setAuthTab('signin');
     configureLoginScreen();
     if (pb.isAdminAuthenticated()) {
       await enterAdmin();

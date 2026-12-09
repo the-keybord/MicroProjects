@@ -345,8 +345,10 @@ class FeedCoClient {
     this.collections = config.collections || FEEDCO_CONFIG.collections;
 
     this.token = null;
+    this.user = null;
     this.mode = 'checking';
     this.lastError = null;
+    this.oauthProviders = [];
 
     this._loadCachedToken();
   }
@@ -358,10 +360,12 @@ class FeedCoClient {
         const parsed = JSON.parse(raw);
         if (parsed?.token && this._isTokenFresh(parsed.token)) {
           this.token = parsed.token;
+          this.user = parsed.user || null;
         }
       }
     } catch {
       this.token = null;
+      this.user = null;
     }
   }
 
@@ -377,19 +381,27 @@ class FeedCoClient {
     }
   }
 
-  _saveCachedToken(token) {
+  _saveCachedToken(token, record = null) {
     this.token = token;
+    if (record) {
+      this.user = { id: record.id, email: record.email || '', name: record.name || '' };
+    }
     try {
-      sessionStorage.setItem(this.storageKey, JSON.stringify({ token, savedAt: Date.now() }));
+      sessionStorage.setItem(this.storageKey, JSON.stringify({ token, user: this.user, savedAt: Date.now() }));
     } catch { /* ignore */ }
   }
 
   logout() {
     this.token = null;
+    this.user = null;
     try {
       sessionStorage.removeItem(this.storageKey);
       sessionStorage.removeItem(FEEDCO_CONFIG.adminSessionKey);
     } catch { /* ignore */ }
+  }
+
+  isSuperAdmin() {
+    return Boolean(this.user && String(this.user.email || '').toLowerCase() === FEEDCO_CONFIG.identity.toLowerCase());
   }
 
   _readLocal() {
@@ -423,22 +435,141 @@ class FeedCoClient {
   }
 
   /**
-   * Authenticates directly against PocketBase with the admin's entered password
-   * (never stored in Git or source code).
+   * Authenticates against PocketBase with any instructor's email + password.
    */
-  async authenticateWithPassword(password) {
+  async authenticateWithPassword(email, password) {
+    const identity = String(email || this.identity).trim();
     const res = await fetch(`${this.baseUrl}/api/collections/${encodeURIComponent(this.authCollection)}/auth-with-password`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ identity: this.identity, password: String(password || '') })
+      body: JSON.stringify({ identity, password: String(password || '') })
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.message || `Authentication failed (${res.status})`);
     }
     const data = await res.json();
-    this._saveCachedToken(data.token);
-    return data.token;
+    this._saveCachedToken(data.token, data.record);
+    return data;
+  }
+
+  /**
+   * Registers a new instructor account (email + password + full name) and signs them in.
+   */
+  async registerWithEmail({ name, email, password }) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const cleanName = String(name || '').trim();
+    if (!cleanEmail || !password) throw new Error('Email and password are required');
+
+    if (this.mode === 'pocketbase') {
+      const res = await fetch(`${this.baseUrl}/api/collections/${encodeURIComponent(this.authCollection)}/records`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: cleanEmail,
+          emailVisibility: true,
+          name: cleanName,
+          password,
+          passwordConfirm: password
+        })
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        const fieldMsg = err.data ? Object.values(err.data).map((d) => d.message).filter(Boolean).join(' ') : '';
+        throw new Error(fieldMsg || err.message || `Registration failed (${res.status})`);
+      }
+      await this.authenticateWithPassword(cleanEmail, password);
+      sessionStorage.setItem(FEEDCO_CONFIG.adminSessionKey, '1');
+      return this.user;
+    }
+
+    // Local mode multi-user registration
+    const db = this._readLocal();
+    db.users = Array.isArray(db.users) ? db.users : [];
+    if (db.users.some((u) => u.email === cleanEmail)) {
+      throw new Error('An account with this email already exists');
+    }
+    const passHash = await hashPassword(password);
+    const newUser = { id: 'local_u_' + generateShareToken(8), email: cleanEmail, name: cleanName, passHash };
+    db.users.push(newUser);
+    this._writeLocal(db);
+    this.user = { id: newUser.id, email: newUser.email, name: newUser.name };
+    sessionStorage.setItem(this.storageKey, JSON.stringify({ token: 'local', user: this.user }));
+    sessionStorage.setItem(FEEDCO_CONFIG.adminSessionKey, '1');
+    return this.user;
+  }
+
+  /**
+   * Queries PocketBase /auth-methods to detect enabled OAuth2 providers (e.g., Google).
+   */
+  async loadAuthMethods() {
+    try {
+      const res = await fetch(`${this.baseUrl}/api/collections/${encodeURIComponent(this.authCollection)}/auth-methods`);
+      if (!res.ok) return [];
+      const data = await res.json();
+      const providers = (data.oauth2 && Array.isArray(data.oauth2.providers) ? data.oauth2.providers : data.authProviders) || [];
+      this.oauthProviders = providers;
+      return providers;
+    } catch {
+      this.oauthProviders = [];
+      return [];
+    }
+  }
+
+  /**
+   * Starts OAuth2 redirect login (e.g. Google) when enabled in PocketBase.
+   */
+  startOAuthLogin(providerName, redirectUrl) {
+    const provider = this.oauthProviders.find((p) => p.name === providerName);
+    if (!provider || !provider.authURL) {
+      throw new Error(`${providerName} sign-in is not enabled on PocketBase yet`);
+    }
+    sessionStorage.setItem('feedco_oauth_provider', JSON.stringify({
+      name: provider.name,
+      state: provider.state,
+      codeVerifier: provider.codeVerifier,
+      redirectUrl
+    }));
+    window.location.href = provider.authURL + encodeURIComponent(redirectUrl);
+  }
+
+  /**
+   * Completes OAuth2 callback (?code=...&state=...) after returning from Google.
+   */
+  async completeOAuthCallback() {
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('code');
+    const state = params.get('state');
+    const raw = sessionStorage.getItem('feedco_oauth_provider');
+    if (!code || !raw) return false;
+
+    const saved = JSON.parse(raw);
+    sessionStorage.removeItem('feedco_oauth_provider');
+    if (saved.state && state && saved.state !== state) {
+      throw new Error('OAuth state mismatch — please try signing in again');
+    }
+
+    const res = await fetch(`${this.baseUrl}/api/collections/${encodeURIComponent(this.authCollection)}/auth-with-oauth2`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        provider: saved.name,
+        code,
+        codeVerifier: saved.codeVerifier,
+        redirectURL: saved.redirectUrl
+      })
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || `OAuth sign-in failed (${res.status})`);
+    }
+    const data = await res.json();
+    this._saveCachedToken(data.token, data.record);
+    sessionStorage.setItem(FEEDCO_CONFIG.adminSessionKey, '1');
+    // Clean ?code=&state= from URL bar
+    const cleanUrl = window.location.origin + window.location.pathname;
+    window.history.replaceState({}, '', cleanUrl);
+    return true;
   }
 
   async _pbFetch(path, options = {}, requireAuth = false) {
@@ -531,10 +662,14 @@ class FeedCoClient {
   // ==========================================================
   async listCourses() {
     if (this.mode === 'pocketbase') {
-      const data = await this._pbFetch(`/api/collections/${this.collections.courses}/records?perPage=200&sort=day_of_week,start_hour,title`);
+      const data = await this._pbFetch(`/api/collections/${this.collections.courses}/records?perPage=200&sort=day_of_week,start_hour,title`, {}, true);
       return data.items || [];
     }
-    return this._readLocal().courses.slice().sort((a, b) => {
+    const all = this._readLocal().courses.slice();
+    const visible = this.user && !this.isSuperAdmin()
+      ? all.filter((c) => !c.owner_id || c.owner_id === this.user.id)
+      : all;
+    return visible.sort((a, b) => {
       const da = a.day_of_week === 0 ? 7 : (a.day_of_week ?? 8);
       const db = b.day_of_week === 0 ? 7 : (b.day_of_week ?? 8);
       return (da - db) || ((a.start_hour ?? 0) - (b.start_hour ?? 0)) || String(a.title).localeCompare(String(b.title));
@@ -579,13 +714,15 @@ class FeedCoClient {
         end_hour: endHour
       }),
       description: String(payload.description || '').trim(),
-      is_active: payload.is_active !== false
+      is_active: payload.is_active !== false,
+      owner_id: (this.user && this.user.id) || '',
+      owner_email: (this.user && this.user.email) || ''
     };
     if (this.mode === 'pocketbase') {
       return this._pbFetch(`/api/collections/${this.collections.courses}/records`, {
         method: 'POST',
         body: JSON.stringify(record)
-      });
+      }, true);
     }
     const db = this._readLocal();
     const created = { id: 'local_c_' + generateShareToken(10), ...record, created: new Date().toISOString() };
@@ -768,50 +905,44 @@ class FeedCoClient {
     return value;
   }
 
-  hasLocalAdminPassword() {
-    const stored = this._readLocal().settings?.admin_password_hash;
-    return Boolean(stored && typeof stored.hash === 'string');
-  }
-
-  async loginAdmin(plainPassword) {
+  async loginAdmin(email, plainPassword) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
     if (this.mode === 'pocketbase') {
-      await this.authenticateWithPassword(plainPassword);
+      await this.authenticateWithPassword(cleanEmail, plainPassword);
       sessionStorage.setItem(FEEDCO_CONFIG.adminSessionKey, '1');
       return true;
     }
-    // Local mode: requires first-time password setup or verification against stored SHA-256 hash
-    const stored = this._readLocal().settings?.admin_password_hash;
-    if (!stored || typeof stored.hash !== 'string') {
-      throw new Error('No local admin password set yet');
-    }
+    const db = this._readLocal();
+    const users = Array.isArray(db.users) ? db.users : [];
     const inputHash = await hashPassword(plainPassword);
-    if (inputHash !== stored.hash) {
-      throw new Error('Incorrect password');
+    const matched = users.find((u) => u.email === cleanEmail && u.passHash === inputHash);
+    if (!matched) {
+      throw new Error('Invalid email or password');
     }
+    this.user = { id: matched.id, email: matched.email, name: matched.name };
+    sessionStorage.setItem(this.storageKey, JSON.stringify({ token: 'local', user: this.user }));
     sessionStorage.setItem(FEEDCO_CONFIG.adminSessionKey, '1');
     return true;
   }
 
-  async setupLocalAdminPassword(newPlainPassword) {
-    const hash = await hashPassword(newPlainPassword);
-    await this.setSetting('admin_password_hash', { hash, updatedAt: new Date().toISOString() });
-    sessionStorage.setItem(FEEDCO_CONFIG.adminSessionKey, '1');
-  }
-
   async updateAdminPassword(newPlainPassword) {
     if (this.mode === 'pocketbase') {
-      throw new Error('Change the feedco@zece.info password directly in PocketBase Admin (https://db.zece.info/_/)');
+      throw new Error('Change your password in PocketBase Admin or request a password reset');
     }
-    const hash = await hashPassword(newPlainPassword);
-    await this.setSetting('admin_password_hash', { hash, updatedAt: new Date().toISOString() });
+    if (!this.user) throw new Error('Not signed in');
+    const db = this._readLocal();
+    const u = (db.users || []).find((x) => x.id === this.user.id);
+    if (!u) throw new Error('Account not found');
+    u.passHash = await hashPassword(newPlainPassword);
+    this._writeLocal(db);
   }
 
   /**
-   * Seeds the 4 default groups into PocketBase if the feedco_courses collection is currently empty.
+   * Seeds the 4 default groups only for the super-admin account when feedco_courses is empty.
    */
   async seedDefaultGroupsIfEmpty() {
     const existing = await this.listCourses();
-    if (existing.length > 0) return existing;
+    if (existing.length > 0 || !this.isSuperAdmin()) return existing;
     const defaults = buildInitialGroupsData().courses;
     const created = [];
     for (const c of defaults) {

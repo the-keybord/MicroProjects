@@ -82,16 +82,26 @@
         "name": "is_active",
         "type": "bool",
         "required": false
+      },
+      {
+        "name": "owner_id",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "owner_email",
+        "type": "text",
+        "required": false
       }
     ],
     "indexes": [
       "CREATE UNIQUE INDEX idx_feedco_courses_token ON feedco_courses (share_token)"
     ],
-    "listRule": "@request.auth.email = 'feedco@zece.info' || @request.query.filter ~ 'share_token='",
-    "viewRule": "@request.auth.email = 'feedco@zece.info' || share_token != ''",
-    "createRule": "@request.auth.email = 'feedco@zece.info'",
-    "updateRule": "@request.auth.email = 'feedco@zece.info'",
-    "deleteRule": "@request.auth.email = 'feedco@zece.info'"
+    "listRule": "@request.auth.email = 'feedco@zece.info' || (@request.auth.id != '' && owner_id = @request.auth.id) || @request.query.filter ~ 'share_token='",
+    "viewRule": "@request.auth.email = 'feedco@zece.info' || (@request.auth.id != '' && owner_id = @request.auth.id) || share_token != ''",
+    "createRule": "@request.auth.id != '' && (@request.auth.email = 'feedco@zece.info' || @request.data.owner_id = @request.auth.id)",
+    "updateRule": "@request.auth.email = 'feedco@zece.info' || (@request.auth.id != '' && owner_id = @request.auth.id)",
+    "deleteRule": "@request.auth.email = 'feedco@zece.info' || (@request.auth.id != '' && owner_id = @request.auth.id)"
   },
   {
     "id": "feedco_reports_coll",
@@ -178,11 +188,11 @@
     "indexes": [
       "CREATE UNIQUE INDEX idx_feedco_reports_course_month ON feedco_reports (course, month_key)"
     ],
-    "listRule": "@request.auth.email = 'feedco@zece.info' || published = true",
-    "viewRule": "@request.auth.email = 'feedco@zece.info' || published = true",
-    "createRule": "@request.auth.email = 'feedco@zece.info'",
-    "updateRule": "@request.auth.email = 'feedco@zece.info'",
-    "deleteRule": "@request.auth.email = 'feedco@zece.info'"
+    "listRule": "@request.auth.email = 'feedco@zece.info' || (@request.auth.id != '' && course.owner_id = @request.auth.id) || published = true",
+    "viewRule": "@request.auth.email = 'feedco@zece.info' || (@request.auth.id != '' && course.owner_id = @request.auth.id) || published = true",
+    "createRule": "@request.auth.id != '' && (@request.auth.email = 'feedco@zece.info' || course.owner_id = @request.auth.id)",
+    "updateRule": "@request.auth.email = 'feedco@zece.info' || (@request.auth.id != '' && course.owner_id = @request.auth.id)",
+    "deleteRule": "@request.auth.email = 'feedco@zece.info' || (@request.auth.id != '' && course.owner_id = @request.auth.id)"
   },
   {
     "id": "feedco_settings_coll",
