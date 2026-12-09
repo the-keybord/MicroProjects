@@ -381,7 +381,9 @@
     if (!course) return;
     if (!confirm('Generate a new random link? Parents using the previous link will need the new URL.')) return;
     try {
-      const updated = await pb.updateCourse(course.id, { share_token: generateShareToken(16) });
+      const updated = await pb.updateCourse(course.id, {
+        share_token: generateCourseShareToken(course.title || course.course_name)
+      });
       const idx = courses.findIndex((c) => c.id === course.id);
       if (idx !== -1) courses[idx] = updated;
       const shareUrl = buildParentUrl(updated.share_token);

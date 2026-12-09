@@ -108,7 +108,7 @@ function makeMonthKey(year, month) {
   return `${Number(year)}-${String(Number(month)).padStart(2, '0')}`;
 }
 
-function generateShareToken(length = 16) {
+function generateShareToken(length = 12) {
   const alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
   const bytes = new Uint8Array(length);
   if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
@@ -121,6 +121,31 @@ function generateShareToken(length = 16) {
     out += alphabet[bytes[i] % alphabet.length];
   }
   return out;
+}
+
+function slugifyCourseName(text) {
+  const cyrMap = {
+    а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',
+    н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sch',
+    ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'
+  };
+  return String(text || 'course')
+    .toLowerCase()
+    .replace(/[ăâ]/g, 'a')
+    .replace(/[î]/g, 'i')
+    .replace(/[șş]/g, 's')
+    .replace(/[țţ]/g, 't')
+    .replace(/[а-яё]/g, (ch) => cyrMap[ch] ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 36) || 'course';
+}
+
+function generateCourseShareToken(name, randomLen = 12) {
+  const slug = slugifyCourseName(name);
+  return `${generateShareToken(randomLen)}-${slug}`;
 }
 
 async function hashPassword(plain) {
@@ -168,7 +193,7 @@ function buildInitialGroupsData() {
       teacher: '',
       age_group: '',
       accent_color: '#2563eb',
-      share_token: 'rf2s7k9m4p2x8q3v',
+      share_token: 'rf2s7k9m4p2x-robot-factory-2',
       description: 'Grupa de sâmbătă dimineață (10:00–12:00).',
       is_active: true,
       created: new Date().toISOString()
@@ -185,7 +210,7 @@ function buildInitialGroupsData() {
       teacher: '',
       age_group: '',
       accent_color: '#0d9488',
-      share_token: 'rmro5n8c3w6y2h9t',
+      share_token: 'rmro5n8c3w6y-robomaker-ro',
       description: 'Grupa RoboMaker (limba română), sâmbătă 12:00–14:00.',
       is_active: true,
       created: new Date().toISOString()
@@ -202,7 +227,7 @@ function buildInitialGroupsData() {
       teacher: '',
       age_group: '',
       accent_color: '#7c3aed',
-      share_token: 'rf1a4b9e2j7u5m3d',
+      share_token: 'rf1a4b9e2j7u-robot-factory-1',
       description: 'Grupa de sâmbătă după-amiază (14:00–16:00).',
       is_active: true,
       created: new Date().toISOString()
@@ -219,7 +244,7 @@ function buildInitialGroupsData() {
       teacher: '',
       age_group: '',
       accent_color: '#ea580c',
-      share_token: 'rmru8z3f6k2v9p4x',
+      share_token: 'rmru8z3f6k2v-robomaker-ru',
       description: 'Группа RoboMaker (русский язык), воскресенье 12:00–14:00.',
       is_active: true,
       created: new Date().toISOString()
@@ -512,7 +537,7 @@ class FeedCoClient {
       teacher: String(payload.teacher || '').trim(),
       age_group: String(payload.age_group || '').trim(),
       accent_color: payload.accent_color || '#2563eb',
-      share_token: payload.share_token || generateShareToken(16),
+      share_token: payload.share_token || generateCourseShareToken(payload.title || payload.course_name),
       description: String(payload.description || '').trim(),
       is_active: payload.is_active !== false
     };
@@ -792,3 +817,5 @@ window.formatMonthLabel = formatMonthLabel;
 window.formatScheduleLabel = formatScheduleLabel;
 window.makeMonthKey = makeMonthKey;
 window.generateShareToken = generateShareToken;
+window.generateCourseShareToken = generateCourseShareToken;
+window.slugifyCourseName = slugifyCourseName;
