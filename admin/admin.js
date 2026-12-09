@@ -379,7 +379,7 @@
   $('btn-regen-link').addEventListener('click', async () => {
     const course = courses.find((c) => c.id === selectedCourseId);
     if (!course) return;
-    if (!confirm('Generate a new random link? Parents using the previous link will need the new URL.')) return;
+    if (!confirm('Reset this group\'s link to a new <random>-<course-name> URL? Parents using the previous link will need the new URL.')) return;
     try {
       const updated = await pb.updateCourse(course.id, {
         share_token: generateCourseShareToken(course.title || course.course_name)
@@ -389,9 +389,40 @@
       const shareUrl = buildParentUrl(updated.share_token);
       $('adm-share-url').textContent = shareUrl;
       $('btn-open-parent').href = shareUrl;
-      showToast('New private link generated');
+      showToast('Link reset to new format!');
     } catch (err) {
       showToast(`Error: ${err.message}`);
+    }
+  });
+
+  $('btn-reset-all-links').addEventListener('click', async () => {
+    if (!courses.length) return;
+    if (!confirm(`Reset private links for all ${courses.length} group(s) to the new <random>-<course-name> format?`)) return;
+    const btn = $('btn-reset-all-links');
+    btn.disabled = true;
+    btn.textContent = 'Resetting...';
+    try {
+      for (const c of courses) {
+        const updated = await pb.updateCourse(c.id, {
+          share_token: generateCourseShareToken(c.title || c.course_name)
+        });
+        const idx = courses.findIndex((x) => x.id === c.id);
+        if (idx !== -1) courses[idx] = updated;
+      }
+      if (selectedCourseId) {
+        const active = courses.find((c) => c.id === selectedCourseId);
+        if (active) {
+          const shareUrl = buildParentUrl(active.share_token);
+          $('adm-share-url').textContent = shareUrl;
+          $('btn-open-parent').href = shareUrl;
+        }
+      }
+      showToast(`Reset links for all ${courses.length} groups!`);
+    } catch (err) {
+      showToast(`Error: ${err.message}`);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '↻ Reset All Links';
     }
   });
 

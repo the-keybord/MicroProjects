@@ -98,7 +98,12 @@
         <input id="course-search" type="search" placeholder="Filter courses or groups..."
           class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs focus:outline-none focus:border-blue-500" />
 
-        <div id="courses-list" class="space-y-1.5 overflow-y-auto max-h-[40vh] lg:max-h-[calc(100vh-190px)] pr-0.5"></div>
+        <div id="courses-list" class="space-y-1.5 overflow-y-auto max-h-[40vh] lg:max-h-[calc(100vh-230px)] pr-0.5"></div>
+
+        <button id="btn-reset-all-links" type="button" title="Regenerate every group's private link using the <random>-<course-slug> format"
+          class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">
+          ↻ Reset All Links
+        </button>
       </aside>
 
       <!-- RIGHT WORKSPACE: SELECTED GROUP + GALLERY-CALENDAR-REPORT -->
@@ -156,9 +161,9 @@
                   class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
                   Preview ↗
                 </a>
-                <button id="btn-regen-link" type="button" title="Generate a brand-new random link (invalidates old link)"
-                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-600 hover:bg-slate-50 transition">
-                  ↻ New Link
+                <button id="btn-regen-link" type="button" title="Reset this group's private link to a new <random>-<course-slug> URL"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 border border-amber-300 text-amber-800 hover:bg-amber-100 transition">
+                  ↻ Reset Link
                 </button>
               </div>
             </div>
