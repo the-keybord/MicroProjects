@@ -1,7 +1,19 @@
 /**
- * ShopTak — Pure Minimal Gallery & Admin
- * Cards with pictures and price only. Admin accessible via /admin or #admin.
+ * ShopTak — Price-Tier Carousel Gallery & Admin
+ * Each price card is an auto-sliding carousel of products at that Tak Coin price,
+ * with permanent product names and randomized staggered slide delays.
  */
+
+const STORAGE_KEY = 'shoptak_carousel_prods_v9';
+
+const PASTEL_THEMES = [
+    'linear-gradient(135deg, #e0f2fe 0%, #bae6fd 50%, #ccfbf1 100%)',
+    'linear-gradient(135deg, #ffedd5 0%, #fed7aa 50%, #fef3c7 100%)',
+    'linear-gradient(135deg, #ccfbf1 0%, #99f6e4 50%, #dbeafe 100%)',
+    'linear-gradient(135deg, #ede9fe 0%, #ddd6fe 50%, #e0f2fe 100%)',
+    'linear-gradient(135deg, #fce7f3 0%, #fbcfe8 50%, #ffedd5 100%)',
+    'linear-gradient(135deg, #dcfce7 0%, #bbf7d0 50%, #cffafe 100%)'
+];
 
 function dataURLtoBlob(dataurl) {
     try {
@@ -23,12 +35,11 @@ class ShopTak {
     constructor() {
         this.products = [];
         this.coinViewer = null;
+        this.carouselControllers = [];
         this.init();
     }
 
     async init() {
-        // Setup Listeners
-        this.setupGalleryListeners();
         this.setupAdminListeners();
 
         // Check Admin Route immediately for display toggle
@@ -36,10 +47,19 @@ class ShopTak {
         window.addEventListener('hashchange', () => this.checkAdminRoute());
         window.addEventListener('popstate', () => this.checkAdminRoute());
 
+        // Pause / resume carousels cleanly when tab visibility changes
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                this.carouselControllers.forEach(ctrl => ctrl.pause('tab'));
+            } else {
+                this.carouselControllers.forEach(ctrl => ctrl.resume('tab'));
+            }
+        });
+
         // Load Products
         await this.loadProducts();
 
-        // Render Pure Gallery and Admin Table
+        // Render Gallery and Admin Table
         this.renderGallery();
         this.renderAdminTable();
 
@@ -52,7 +72,7 @@ class ShopTak {
         if (!pill) return;
         try {
             await window.shoptakPB.authenticate(false);
-            const res = await window.shoptakPB.listRecords('shoptak_products', { perPage: 1 });
+            await window.shoptakPB.listRecords('shoptak_products', { perPage: 1 });
             pill.textContent = 'PocketBase: Live ✅';
             pill.style.background = '#dcfce7';
             pill.style.color = '#15803d';
@@ -89,81 +109,64 @@ class ShopTak {
 
     getDefaultProducts() {
         return [
-            {
-                id: 'item_animal',
-                title: 'Mini figurină (2.5cm)',
-                price: 2,
-                image_url: 'assets/products/animal.jpg'
-            },
-            {
-                id: 'item_hexagon',
-                title: 'Breloc hexagon (4cm)',
-                price: 4,
-                image_url: 'assets/products/hexagon.jpg'
-            },
-            {
-                id: 'item_christmas_tree',
-                title: 'Brad spiralat (6cm)',
-                price: 6,
-                image_url: 'assets/products/christmas-tree.jpg'
-            },
-            {
-                id: 'item_robot',
-                title: 'Robot clicker (5cm)',
-                price: 8,
-                image_url: 'assets/products/robot.jpg'
-            },
-            {
-                id: 'item_infinity_cube',
-                title: 'Infinity Cube (8cm)',
-                price: 12,
-                image_url: 'assets/products/infinity-cube.jpg'
-            },
-            {
-                id: 'item_coming_16',
-                title: 'Urmează...',
-                price: 16,
-                image_url: 'assets/products/coming-soon.jpg'
-            },
-            {
-                id: 'item_coming_24',
-                title: 'Urmează...',
-                price: 24,
-                image_url: 'assets/products/coming-soon.jpg'
-            },
-            {
-                id: 'item_coming_32',
-                title: 'Urmează...',
-                price: 32,
-                image_url: 'assets/products/coming-soon.jpg'
-            },
-            {
-                id: 'item_coming_64',
-                title: 'Urmează...',
-                price: 64,
-                image_url: 'assets/products/coming-soon.jpg'
-            },
-            {
-                id: 'item_coming_96',
-                title: 'Urmează...',
-                price: 96,
-                image_url: 'assets/products/coming-soon.jpg'
-            }
+            // 1 TC — Sticker la alegere
+            { id: 'item_1_1', price: 1, title: 'Sticker la alegere', image_url: 'assets/products/sticker-1.jpg', icon: '✨', theme: 0 },
+            { id: 'item_1_2', price: 1, title: 'Sticker la alegere', image_url: 'assets/products/sticker-2.jpg', icon: '✨', theme: 2 },
+            { id: 'item_1_3', price: 1, title: 'Sticker la alegere', image_url: 'assets/products/sticker-3.jpg', icon: '✨', theme: 3 },
+            { id: 'item_1_4', price: 1, title: 'Sticker la alegere', image_url: 'assets/products/sticker-4.jpg', icon: '✨', theme: 1 },
+
+            // 2 TC — 5 Mini figurines (~2cm)
+            { id: 'item_2_1', price: 2, title: 'Mini figurină – Pisică (~2cm)', image_url: 'assets/products/mini-cat.jpg', icon: '🐱', theme: 3 },
+            { id: 'item_2_2', price: 2, title: 'Mini figurină – Turtă dulce (~2cm)', image_url: 'assets/products/mini-gingerbread.jpg', icon: '🍪', theme: 1 },
+            { id: 'item_2_3', price: 2, title: 'Mini figurină – Monstruleț (~2cm)', image_url: 'assets/products/mini-monster.jpg', icon: '👾', theme: 0 },
+            { id: 'item_2_4', price: 2, title: 'Mini figurină – Brăduț (~2cm)', image_url: 'assets/products/mini-tree.jpg', icon: '🎄', theme: 5 },
+            { id: 'item_2_5', price: 2, title: 'Mini figurină – Robot TAK (~2cm)', image_url: 'assets/products/mini-robot.jpg', icon: '🤖', theme: 4 },
+
+            // 7 TC — Robot Clicker (5cm)
+            { id: 'item_7_1', price: 7, title: 'Robot Clicker (5cm)', image_url: 'assets/products/robot.jpg', icon: '🤖', theme: 0 },
+
+            // 10 TC — Helix Tree / Paw Clicker (6cm)
+            { id: 'item_10_1', price: 10, title: 'Helix Tree (6cm)', image_url: 'assets/products/christmas-tree.jpg', icon: '🎄', theme: 2 },
+            { id: 'item_10_2', price: 10, title: 'Paw Clicker (6cm)', image_url: 'assets/products/paw-clicker.jpg', icon: '🐾', theme: 4 },
+
+            // 15 TC — Articulated Toys (20cm, ref: https://www.printables.com/@kumss_2119508/models)
+            { id: 'item_15_1', price: 15, title: 'Pește-fierăstrău articulat (20cm)', image_url: 'assets/products/articulated-sawfish.jpg', icon: '🦈', theme: 0, reference_url: 'https://www.printables.com/@kumss_2119508/models' },
+            { id: 'item_15_2', price: 15, title: 'Rechin articulat (20cm)', image_url: 'assets/products/articulated-shark.jpg', icon: '🦈', theme: 2, reference_url: 'https://www.printables.com/@kumss_2119508/models' },
+            { id: 'item_15_3', price: 15, title: 'Șopârlă articulată (20cm)', image_url: 'assets/products/articulated-lizard.jpg', icon: '🦎', theme: 1, reference_url: 'https://www.printables.com/@kumss_2119508/models' },
+            { id: 'item_15_4', price: 15, title: 'Crocodil articulat (20cm)', image_url: 'assets/products/articulated-crocodile.jpg', icon: '🐊', theme: 5, reference_url: 'https://www.printables.com/@kumss_2119508/models' },
+
+            // 20 TC — Torba Sport TAK / IQ Puzzle
+            { id: 'item_20_1', price: 20, title: 'Torba Sport TAK', image_url: 'assets/products/torba-sport-tak.jpg', icon: '🎒', theme: 0 },
+            { id: 'item_20_2', price: 20, title: 'IQ Puzzle', image_url: 'assets/products/iq-puzzle.png', icon: '🧩', theme: 1 },
+
+            // 25 TC — Figurină mare (15cm)
+            { id: 'item_25_1', price: 25, title: 'Figurină mare – Turtă dulce (15cm)', image_url: 'assets/products/big-gingerbread.jpg', icon: '🍪', theme: 1 },
+            { id: 'item_25_2', price: 25, title: 'Figurină mare – Monstruleț (15cm)', image_url: 'assets/products/big-monster.jpg', icon: '👾', theme: 0 },
+            { id: 'item_25_3', price: 25, title: 'Figurină mare – Pisică (15cm)', image_url: 'assets/products/big-cat.jpg', icon: '🐱', theme: 4 },
+            { id: 'item_25_4', price: 25, title: 'Figurină mare – Robot TAK (15cm)', image_url: 'assets/products/big-robot.jpg', icon: '🤖', theme: 3 },
+
+            // 30, 35, 40, 50 TC — Mystery products
+            { id: 'item_30_1', price: 30, title: 'Urmează...', image_url: 'assets/products/coming-soon.jpg', icon: '❓', theme: 0 },
+            { id: 'item_35_1', price: 35, title: 'Urmează...', image_url: 'assets/products/coming-soon.jpg', icon: '❓', theme: 2 },
+            { id: 'item_40_1', price: 40, title: 'Urmează...', image_url: 'assets/products/coming-soon.jpg', icon: '❓', theme: 3 },
+            { id: 'item_50_1', price: 50, title: 'Urmează...', image_url: 'assets/products/coming-soon.jpg', icon: '❓', theme: 1 }
         ];
     }
 
     async loadProducts() {
         // Try PocketBase
         try {
-            const res = await window.shoptakPB.listRecords('shoptak_products', { perPage: 100, sort: 'price' });
+            const res = await window.shoptakPB.listRecords('shoptak_products', { perPage: 200, sort: 'price' });
             if (res?.items && res.items.length > 0) {
-                this.products = res.items.map(item => ({
+                this.products = res.items.map((item, idx) => ({
                     id: item.id,
                     title: item.title || '',
                     price: Number(item.price),
-                    image_url: item.image ? window.shoptakPB.getFileUrl('shoptak_products', item.id, item.image) : (item.image_url || '')
+                    image_url: item.image ? window.shoptakPB.getFileUrl('shoptak_products', item.id, item.image) : (item.image_url || ''),
+                    icon: '🎁',
+                    theme: idx % PASTEL_THEMES.length
                 }));
-                localStorage.setItem('shoptak_minimal_prods_v5', JSON.stringify(this.products));
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(this.products));
                 this.renderGallery();
                 this.renderAdminTable();
                 return;
@@ -172,16 +175,19 @@ class ShopTak {
             // Local fallback
         }
 
-        const rawCached = localStorage.getItem('shoptak_minimal_prods_v5');
+        const rawCached = localStorage.getItem(STORAGE_KEY);
         if (rawCached) {
             try {
                 const parsed = JSON.parse(rawCached);
                 if (Array.isArray(parsed) && parsed.length > 0) {
-                    this.products = parsed.map(item => ({
+                    this.products = parsed.map((item, idx) => ({
                         id: item.id || ('item_' + Math.random().toString(36).substr(2, 6)),
                         title: item.title || '',
                         price: Number(item.price || 1),
-                        image_url: item.image_url || ''
+                        image_url: item.image_url || '',
+                        icon: item.icon || '🎁',
+                        theme: typeof item.theme === 'number' ? item.theme : (idx % PASTEL_THEMES.length),
+                        reference_url: item.reference_url || ''
                     }));
                 } else {
                     this.products = this.getDefaultProducts();
@@ -193,7 +199,7 @@ class ShopTak {
             this.products = this.getDefaultProducts();
         }
 
-        localStorage.setItem('shoptak_minimal_prods_v5', JSON.stringify(this.products));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.products));
         this.renderGallery();
         this.renderAdminTable();
     }
@@ -207,92 +213,333 @@ class ShopTak {
             .replace(/'/g, '&#39;');
     }
 
-    setupGalleryListeners() {
-        const grid = document.getElementById('gallery-grid');
-        if (!grid) return;
-
-        // Tap/click on phone (or click on desktop) toggles product name reveal
-        grid.addEventListener('click', (e) => {
-            const card = e.target.closest('.card');
-            if (!card) return;
-            const wasActive = card.classList.contains('is-active');
-            grid.querySelectorAll('.card.is-active').forEach(el => {
-                el.classList.remove('is-active');
-                el.setAttribute('aria-pressed', 'false');
-            });
-            if (!wasActive) {
-                card.classList.add('is-active');
-                card.setAttribute('aria-pressed', 'true');
+    groupProductsByPrice() {
+        const map = new Map();
+        for (const p of this.products) {
+            const price = Number(p.price);
+            if (!map.has(price)) {
+                map.set(price, []);
             }
-        });
-
-        // Keyboard accessibility
-        grid.addEventListener('keydown', (e) => {
-            const card = e.target.closest('.card');
-            if (!card) return;
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                card.click();
-            } else if (e.key === 'Escape') {
-                card.classList.remove('is-active');
-                card.setAttribute('aria-pressed', 'false');
-            }
-        });
-
-        // Tap anywhere outside cards to dismiss active card name
-        document.addEventListener('click', (e) => {
-            if (!e.target.closest('.card')) {
-                grid.querySelectorAll('.card.is-active').forEach(el => {
-                    el.classList.remove('is-active');
-                    el.setAttribute('aria-pressed', 'false');
-                });
-            }
-        });
+            map.get(price).push(p);
+        }
+        return Array.from(map.entries())
+            .sort((a, b) => a[0] - b[0])
+            .map(([price, items]) => ({ price, items }));
     }
 
-    // Main Gallery: Picture + Price, with Product Name on hover (desktop) or tap (phone).
+    clearCarousels() {
+        this.carouselControllers.forEach(ctrl => ctrl.destroy());
+        this.carouselControllers = [];
+    }
+
+    renderSlideMarkup(item, fallbackIdx) {
+        const safeTitle = this.escapeHtml(item.title);
+        const bg = PASTEL_THEMES[(typeof item.theme === 'number' ? item.theme : fallbackIdx) % PASTEL_THEMES.length];
+        const icon = this.escapeHtml(item.icon || '🎁');
+
+        if (item.image_url) {
+            return `
+                <div class="carousel-slide">
+                    <img src="${this.escapeHtml(item.image_url)}" class="card-img" alt="${safeTitle}" loading="lazy"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="slide-placeholder" style="display: none; background: ${bg};">
+                        <div class="slide-placeholder-icon">${icon}</div>
+                        <span class="slide-placeholder-label">Poză în curând</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        return `
+            <div class="carousel-slide">
+                <div class="slide-placeholder" style="background: ${bg};">
+                    <div class="slide-placeholder-icon">${icon}</div>
+                    <span class="slide-placeholder-label">Poză în curând</span>
+                </div>
+            </div>
+        `;
+    }
+
     renderGallery() {
         const grid = document.getElementById('gallery-grid');
         if (!grid) return;
 
-        grid.innerHTML = this.products.map((p, idx) => {
-            const safeTitle = this.escapeHtml(p.title);
+        this.clearCarousels();
+        const groups = this.groupProductsByPrice();
+
+        grid.innerHTML = groups.map((group, groupIdx) => {
+            const items = group.items;
+            const hasMultiple = items.length > 1;
+            const firstItem = items[0];
+
+            // For seamless continuous sliding, append a clone of the first slide at the end
+            const slidesHtml = items.map((it, sIdx) => this.renderSlideMarkup(it, groupIdx + sIdx)).join('') +
+                (hasMultiple ? this.renderSlideMarkup(firstItem, groupIdx) : '');
+
+            const dotsHtml = hasMultiple ? `
+                <div class="carousel-dots" role="tablist" aria-label="Produse la ${group.price} TC">
+                    ${items.map((it, sIdx) => `
+                        <button type="button" class="carousel-dot${sIdx === 0 ? ' active' : ''}" data-slide="${sIdx}" aria-label="${this.escapeHtml(it.title || `Produs ${sIdx + 1}`)}" aria-selected="${sIdx === 0 ? 'true' : 'false'}"></button>
+                    `).join('')}
+                </div>
+            ` : '';
+
+            const navHtml = hasMultiple ? `
+                <button type="button" class="carousel-nav carousel-prev" aria-label="Produsul anterior">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <button type="button" class="carousel-nav carousel-next" aria-label="Produsul următor">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+            ` : '';
+
             return `
-            <div class="card" tabindex="0" role="button" aria-pressed="false" aria-label="${safeTitle ? `${safeTitle}, ${p.price} TC` : `${p.price} TC`}">
-                ${p.image_url ? `
-                    <img src="${p.image_url}" class="card-img" alt="${safeTitle}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                    <div class="card-placeholder" style="display: none;">
-                        <svg viewBox="0 0 24 24" width="40" height="40" fill="currentColor"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+                <article class="card" data-group-index="${groupIdx}">
+                    <div class="card-media">
+                        <div class="carousel-track">
+                            ${slidesHtml}
+                        </div>
+                        ${navHtml}
+                        ${dotsHtml}
                     </div>
-                ` : `
-                    <div class="card-placeholder">
-                        <svg viewBox="0 0 24 24" width="40" height="40" fill="currentColor"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+                    <div class="card-footer">
+                        <div class="card-title-wrap">
+                            <span class="card-title">${this.escapeHtml(firstItem.title || `${group.price} TC`)}</span>
+                        </div>
+                        <span class="card-price">
+                            <svg class="coin-icon" viewBox="0 0 16 16" aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="tc-rim-${groupIdx}" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#fef08a"/>
+                                        <stop offset="55%" stop-color="#f59e0b"/>
+                                        <stop offset="100%" stop-color="#b45309"/>
+                                    </linearGradient>
+                                    <radialGradient id="tc-face-${groupIdx}" cx="35%" cy="30%" r="70%">
+                                        <stop offset="0%" stop-color="#fef9c3"/>
+                                        <stop offset="50%" stop-color="#fbbf24"/>
+                                        <stop offset="100%" stop-color="#d97706"/>
+                                    </radialGradient>
+                                </defs>
+                                <circle cx="8" cy="8" r="7.2" fill="url(#tc-rim-${groupIdx})"/>
+                                <circle cx="8" cy="8" r="5.5" fill="url(#tc-face-${groupIdx})" stroke="#fef3c7" stroke-width="0.7" stroke-opacity="0.85"/>
+                                <ellipse cx="6.2" cy="5.8" rx="1.6" ry="0.9" transform="rotate(-30 6.2 5.8)" fill="#ffffff" fill-opacity="0.65"/>
+                            </svg>
+                            <span>${group.price} TC</span>
+                        </span>
                     </div>
-                `}
-                ${safeTitle ? `<span class="card-title">${safeTitle}</span>` : ''}
-                <span class="card-price">
-                    <svg class="coin-icon" viewBox="0 0 16 16" aria-hidden="true">
-                        <defs>
-                            <linearGradient id="tc-rim-${idx}" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#fef08a"/>
-                                <stop offset="55%" stop-color="#f59e0b"/>
-                                <stop offset="100%" stop-color="#b45309"/>
-                            </linearGradient>
-                            <radialGradient id="tc-face-${idx}" cx="35%" cy="30%" r="70%">
-                                <stop offset="0%" stop-color="#fef9c3"/>
-                                <stop offset="50%" stop-color="#fbbf24"/>
-                                <stop offset="100%" stop-color="#d97706"/>
-                            </radialGradient>
-                        </defs>
-                        <circle cx="8" cy="8" r="7.2" fill="url(#tc-rim-${idx})"/>
-                        <circle cx="8" cy="8" r="5.5" fill="url(#tc-face-${idx})" stroke="#fef3c7" stroke-width="0.7" stroke-opacity="0.85"/>
-                        <ellipse cx="6.2" cy="5.8" rx="1.6" ry="0.9" transform="rotate(-30 6.2 5.8)" fill="#ffffff" fill-opacity="0.65"/>
-                    </svg>
-                    <span>${p.price} TC</span>
-                </span>
-            </div>
-        `;
+                </article>
+            `;
         }).join('');
+
+        // Initialize independent auto-sliding carousels with randomized staggered delays
+        groups.forEach((group, groupIdx) => {
+            if (group.items.length <= 1) return;
+            const cardEl = grid.querySelector(`.card[data-group-index="${groupIdx}"]`);
+            if (!cardEl) return;
+            const ctrl = this.createCarouselController(cardEl, group.items, groupIdx);
+            this.carouselControllers.push(ctrl);
+        });
+    }
+
+    createCarouselController(cardEl, items, groupIdx) {
+        const track = cardEl.querySelector('.carousel-track');
+        const media = cardEl.querySelector('.card-media');
+        const titleEl = cardEl.querySelector('.card-title');
+        const dots = Array.from(cardEl.querySelectorAll('.carousel-dot'));
+        const prevBtn = cardEl.querySelector('.carousel-prev');
+        const nextBtn = cardEl.querySelector('.carousel-next');
+
+        const count = items.length;
+        let currentIndex = 0;
+        let timerId = null;
+        let titleTimerId = null;
+        let isAnimating = false;
+        let destroyed = false;
+        const pauseReasons = new Set();
+
+        const updateDots = (logicalIdx) => {
+            dots.forEach((dot, i) => {
+                const active = i === logicalIdx;
+                dot.classList.toggle('active', active);
+                dot.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+        };
+
+        const updateTitle = (logicalIdx) => {
+            if (!titleEl) return;
+            const nextText = items[logicalIdx]?.title || '';
+            if (titleEl.textContent === nextText) return;
+            clearTimeout(titleTimerId);
+            titleEl.classList.add('is-updating');
+            titleTimerId = setTimeout(() => {
+                if (destroyed) return;
+                titleEl.textContent = nextText;
+                titleEl.classList.remove('is-updating');
+            }, 140);
+        };
+
+        const setTrackPosition = (idx, animate = true) => {
+            if (!track) return;
+            if (!animate) {
+                track.classList.add('no-transition');
+                track.style.transform = `translateX(-${idx * 100}%)`;
+                // Force reflow so subsequent animated transforms take effect
+                void track.offsetWidth;
+                track.classList.remove('no-transition');
+            } else {
+                track.style.transform = `translateX(-${idx * 100}%)`;
+            }
+        };
+
+        const goTo = (targetIdx) => {
+            if (destroyed || isAnimating) return;
+
+            if (targetIdx === count) {
+                // Smooth forward wrap through cloned first slide
+                isAnimating = true;
+                currentIndex = count;
+                updateDots(0);
+                updateTitle(0);
+                setTrackPosition(count, true);
+            } else if (targetIdx < 0) {
+                // Jump cleanly to cloned end, then animate back to last real slide
+                isAnimating = true;
+                setTrackPosition(count, false);
+                currentIndex = count - 1;
+                updateDots(currentIndex);
+                updateTitle(currentIndex);
+                requestAnimationFrame(() => {
+                    if (destroyed) return;
+                    setTrackPosition(currentIndex, true);
+                });
+            } else {
+                isAnimating = true;
+                currentIndex = targetIdx % count;
+                updateDots(currentIndex);
+                updateTitle(currentIndex);
+                setTrackPosition(currentIndex, true);
+            }
+
+            // Safety fallback in case transitionend doesn't fire (e.g. reduced motion)
+            setTimeout(() => {
+                if (!destroyed && isAnimating) {
+                    if (currentIndex === count) {
+                        currentIndex = 0;
+                        setTrackPosition(0, false);
+                    }
+                    isAnimating = false;
+                }
+            }, 680);
+        };
+
+        const onTransitionEnd = (e) => {
+            if (e.target !== track || e.propertyName !== 'transform') return;
+            if (currentIndex === count) {
+                currentIndex = 0;
+                setTrackPosition(0, false);
+            }
+            isAnimating = false;
+        };
+
+        track?.addEventListener('transitionend', onTransitionEnd);
+
+        const scheduleNext = (isInitial = false) => {
+            clearTimeout(timerId);
+            if (destroyed || pauseReasons.size > 0) return;
+
+            // Randomized staggered delay so cards never slide simultaneously
+            const delay = isInitial
+                ? 1500 + (groupIdx * 550) + Math.floor(Math.random() * 1400)
+                : 3400 + Math.floor(Math.random() * 2400);
+
+            timerId = setTimeout(() => {
+                if (destroyed || pauseReasons.size > 0) return;
+                goTo(currentIndex + 1);
+                scheduleNext(false);
+            }, delay);
+        };
+
+        const pause = (reason) => {
+            pauseReasons.add(reason);
+            clearTimeout(timerId);
+        };
+
+        const resume = (reason) => {
+            pauseReasons.delete(reason);
+            if (pauseReasons.size === 0 && !destroyed) {
+                scheduleNext(false);
+            }
+        };
+
+        // Pause on hover (desktop)
+        cardEl.addEventListener('mouseenter', () => pause('hover'));
+        cardEl.addEventListener('mouseleave', () => resume('hover'));
+
+        // Manual prev/next clicks
+        prevBtn?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            goTo(currentIndex - 1);
+            scheduleNext(false);
+        });
+
+        nextBtn?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            goTo(currentIndex + 1);
+            scheduleNext(false);
+        });
+
+        // Dot navigation
+        dots.forEach((dot, i) => {
+            dot.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (i !== (currentIndex % count)) {
+                    goTo(i);
+                }
+                scheduleNext(false);
+            });
+        });
+
+        // Touch swipe support for phones
+        let touchStartX = 0;
+        let touchStartY = 0;
+        media?.addEventListener('touchstart', (e) => {
+            if (!e.touches?.[0]) return;
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+            pause('touch');
+        }, { passive: true });
+
+        media?.addEventListener('touchend', (e) => {
+            const touch = e.changedTouches?.[0];
+            if (touch) {
+                const dx = touch.clientX - touchStartX;
+                const dy = touch.clientY - touchStartY;
+                if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
+                    if (dx < 0) {
+                        goTo(currentIndex + 1);
+                    } else {
+                        goTo(currentIndex - 1);
+                    }
+                }
+            }
+            resume('touch');
+        }, { passive: true });
+
+        media?.addEventListener('touchcancel', () => resume('touch'), { passive: true });
+
+        // Kick off initial staggered auto-slide
+        scheduleNext(true);
+
+        return {
+            pause,
+            resume,
+            destroy() {
+                destroyed = true;
+                clearTimeout(timerId);
+                clearTimeout(titleTimerId);
+                track?.removeEventListener('transitionend', onTransitionEnd);
+            }
+        };
     }
 
     // ======================================================================
@@ -316,9 +563,9 @@ class ShopTak {
 
         // Restore defaults
         document.getElementById('btn-restore-defaults')?.addEventListener('click', () => {
-            if (confirm('Reset catalogue to the 10 default products?')) {
+            if (confirm('Reset catalogue to the default products?')) {
                 this.products = this.getDefaultProducts();
-                localStorage.setItem('shoptak_minimal_prods_v5', JSON.stringify(this.products));
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(this.products));
                 this.renderGallery();
                 this.renderAdminTable();
             }
@@ -338,7 +585,6 @@ class ShopTak {
         const imgDropzone = document.getElementById('img-dropzone');
         const imgInput = document.getElementById('edit-image-file');
         imgDropzone?.addEventListener('click', (e) => {
-            // Avoid re-triggering file picker when clicking on preview image
             if (e.target !== imgInput) imgInput?.click();
         });
 
@@ -372,11 +618,10 @@ class ShopTak {
             }
         });
 
-        // Paste Image via Ctrl+V anywhere in document or in input
+        // Paste Image via Ctrl+V anywhere in document
         document.addEventListener('paste', (e) => {
             const editPanel = document.getElementById('tab-edit');
             const adminOverlay = document.getElementById('admin-view');
-            // Only capture paste when admin view & edit tab are open
             if (adminOverlay && adminOverlay.style.display !== 'none' && editPanel && editPanel.classList.contains('active')) {
                 const items = (e.clipboardData || e.originalEvent?.clipboardData)?.items;
                 if (items) {
@@ -414,7 +659,6 @@ class ShopTak {
                         }
                     }
                 }
-                // Try text if image wasn't found
                 if (navigator.clipboard?.readText) {
                     const text = await navigator.clipboard.readText();
                     if (text && (text.startsWith('http://') || text.startsWith('https://') || text.startsWith('data:image/'))) {
@@ -459,23 +703,30 @@ class ShopTak {
         if (!tbody) return;
 
         if (!this.products || this.products.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; padding: 2rem; color: #64748b;">No products in catalogue yet. Click "+ Add Product" or "Reset to 10 Products".</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; padding: 2rem; color: #64748b;">No products in catalogue yet. Click "+ Add Product" or "Reset Defaults".</td></tr>`;
             return;
         }
 
-        tbody.innerHTML = this.products.map(p => `
-            <tr>
-                <td>
-                    ${p.image_url ? `<img src="${p.image_url}" style="width: 48px; height: 48px; border-radius: 6px; object-fit: cover;" onerror="this.src='';">` : `<span style="font-size: 1.5rem;">📷</span>`}
-                </td>
-                <td>${this.escapeHtml(p.title || '—')}</td>
-                <td><strong style="font-size: 1rem;">${p.price} TC</strong></td>
-                <td>
-                    <button type="button" class="btn btn-outlined" style="padding: 0.25rem 0.6rem; font-size: 0.8rem;" onclick="app.openEditForm('${p.id}')">Edit</button>
-                    <button type="button" class="btn btn-outlined" style="padding: 0.25rem 0.6rem; font-size: 0.8rem; margin-left: 0.3rem; color: #ba1a1a;" onclick="app.deleteProduct('${p.id}')">Delete</button>
-                </td>
-            </tr>
-        `).join('');
+        const sorted = [...this.products].sort((a, b) => a.price - b.price);
+
+        tbody.innerHTML = sorted.map((p, idx) => {
+            const bg = PASTEL_THEMES[(typeof p.theme === 'number' ? p.theme : idx) % PASTEL_THEMES.length];
+            const thumb = p.image_url
+                ? `<img src="${this.escapeHtml(p.image_url)}" style="width: 48px; height: 48px; border-radius: 8px; object-fit: cover;" onerror="this.src='';">`
+                : `<span style="width: 48px; height: 48px; border-radius: 8px; background: ${bg}; display: inline-flex; align-items: center; justify-content: center; font-size: 1.35rem;">${this.escapeHtml(p.icon || '🎁')}</span>`;
+
+            return `
+                <tr>
+                    <td>${thumb}</td>
+                    <td>${this.escapeHtml(p.title || '—')}</td>
+                    <td><strong style="font-size: 1rem;">${p.price} TC</strong></td>
+                    <td>
+                        <button type="button" class="btn btn-outlined" style="padding: 0.25rem 0.6rem; font-size: 0.8rem;" onclick="app.openEditForm('${p.id}')">Edit</button>
+                        <button type="button" class="btn btn-outlined" style="padding: 0.25rem 0.6rem; font-size: 0.8rem; margin-left: 0.3rem; color: #ba1a1a;" onclick="app.deleteProduct('${p.id}')">Delete</button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
     }
 
     switchTab(tabId) {
@@ -543,13 +794,11 @@ class ShopTak {
         const price = parseInt(document.getElementById('edit-price').value || '1', 10);
         const imageUrl = document.getElementById('edit-image-url').value.trim();
 
-        // 1. Get binary image Blob (either from pasted clipboard Blob or dataURL)
         let fileBlob = this.currentImageBlob;
         if (!fileBlob && imageUrl.startsWith('data:image/')) {
             fileBlob = dataURLtoBlob(imageUrl);
         }
 
-        // 2. Build FormData for PocketBase multipart upload
         const formData = new FormData();
         formData.append('title', title || `${price} TC Item`);
         formData.append('price', price);
@@ -586,28 +835,35 @@ class ShopTak {
             } else if (savedRecord.image_url) {
                 finalImageUrl = savedRecord.image_url;
             }
-            alert('✅ Image uploaded directly to PocketBase!');
+            alert('✅ Saved directly to PocketBase!');
         } else if (pbError) {
             console.info('Saving locally as fallback:', pbError.message);
         }
 
-        const productObj = { id: finalId, title, price, image_url: finalImageUrl };
+        const existing = id ? this.products.find(p => p.id === id) : null;
+        const productObj = {
+            id: finalId,
+            title: title || `${price} TC Item`,
+            price,
+            image_url: finalImageUrl,
+            icon: existing?.icon || '🎁',
+            theme: existing?.theme ?? (this.products.length % PASTEL_THEMES.length)
+        };
 
         if (id) {
             const idx = this.products.findIndex(p => p.id === id);
             if (idx !== -1) {
                 this.products[idx] = productObj;
             } else {
-                this.products.unshift(productObj);
+                this.products.push(productObj);
             }
         } else {
-            this.products.unshift(productObj);
+            this.products.push(productObj);
         }
 
-        // Keep sorted by price
         this.products.sort((a, b) => a.price - b.price);
 
-        localStorage.setItem('shoptak_minimal_prods_v5', JSON.stringify(this.products));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.products));
         this.currentImageBlob = null;
         this.renderGallery();
         this.renderAdminTable();
@@ -617,7 +873,7 @@ class ShopTak {
     async deleteProduct(id) {
         if (!confirm('Remove this product?')) return;
         this.products = this.products.filter(p => p.id !== id);
-        localStorage.setItem('shoptak_minimal_prods_v5', JSON.stringify(this.products));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.products));
         try {
             await window.shoptakPB.deleteRecord('shoptak_products', id);
         } catch {
@@ -661,7 +917,6 @@ class ShopTak {
         this.scene = scene;
         this.mat = mat;
 
-        // Try load coin.stl
         if (typeof THREE.STLLoader !== 'undefined') {
             const loader = new THREE.STLLoader();
             loader.load('coin.stl', (geo) => {
