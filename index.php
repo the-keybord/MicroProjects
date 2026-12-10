@@ -101,8 +101,11 @@ if (isset($_GET['api']) && $_GET['api'] === 'token') {
     exit;
 }
 
-// Default action: Serve the ShopTak static application
+// Default action: Serve the ShopTak static application (never cache HTML shell)
 if (file_exists(__DIR__ . '/index.html')) {
+    header('Cache-Control: no-cache, no-store, must-revalidate');
+    header('Pragma: no-cache');
+    header('Expires: 0');
     include __DIR__ . '/index.html';
     exit;
 }

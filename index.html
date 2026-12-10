@@ -3,11 +3,49 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ShopTak</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>TAK SHOP</title>
+    <script>
+        (function () {
+            var VER = '20261210_1';
+            try {
+                var url = new URL(window.location.href);
+                if (url.searchParams.get('_r') === VER) {
+                    url.searchParams.delete('_r');
+                    window.history.replaceState(null, '', url.toString());
+                    localStorage.setItem('takshop_cache_ver', VER);
+                    return;
+                }
+                if (localStorage.getItem('takshop_cache_ver') !== VER) {
+                    Object.keys(localStorage).forEach(function (k) {
+                        if (k.indexOf('shoptak_') === 0 && k !== 'shoptak_pb_token') {
+                            localStorage.removeItem(k);
+                        }
+                    });
+                    localStorage.setItem('takshop_cache_ver', VER);
+                    var go = function () {
+                        url.searchParams.set('_r', VER);
+                        window.location.replace(url.toString());
+                    };
+                    if (window.caches && caches.keys) {
+                        caches.keys().then(function (keys) {
+                            return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+                        }).finally(go);
+                    } else {
+                        go();
+                    }
+                }
+            } catch (e) {
+                // Storage blocked; rely on versioned asset URLs
+            }
+        })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=20261210_1">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
 </head>
@@ -16,7 +54,7 @@
     <!-- Top-Center Logo -->
     <header class="site-header">
         <div class="logo-slot" id="logo-slot">
-            <img src="assets/logo.png" alt="TAK SHOP × Tekwill Academy kids" class="site-logo">
+            <img src="assets/logo.png?v=20261210_1" alt="TAK SHOP × Tekwill Academy kids" class="site-logo">
         </div>
     </header>
 
@@ -118,7 +156,7 @@
     </div>
 
     <!-- Scripts -->
-    <script src="pb.js"></script>
-    <script src="app.js"></script>
+    <script src="pb.js?v=20261210_1"></script>
+    <script src="app.js?v=20261210_1"></script>
 </body>
 </html>
