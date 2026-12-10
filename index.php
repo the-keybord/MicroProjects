@@ -617,32 +617,32 @@ $requestedSlug = isset($_GET['m']) && is_string($_GET['m']) ? trim($_GET['m']) :
 
 $viewMode = 'meeting'; // 'meeting' | 'speakers' | 'home' | 'not_found'
 $currentMeeting = null;
-$pageTitle = 'Stenograma TAK — Wiki Ședințe';
+$pageTitle = 'Transcript TAK — Wiki Ședințe';
 $rendered = ['html' => '', 'toc' => []];
 
 if ($requestedPage === 'speakers' && is_file(SPEAKERS_FILE)) {
     $viewMode = 'speakers';
-    $pageTitle = 'Participanți cunoscuți — Stenograma TAK';
+    $pageTitle = 'Participanți cunoscuți — Transcript TAK';
     $md = file_get_contents(SPEAKERS_FILE) ?: '';
     $rendered = renderMarkdown($md, '', false);
 } elseif ($requestedPage === 'index') {
     $viewMode = 'home';
-    $pageTitle = 'Toate ședințele — Stenograma TAK';
+    $pageTitle = 'Toate ședințele — Transcript TAK';
 } elseif ($requestedSlug !== '') {
     if (isset($meetingsBySlug[$requestedSlug])) {
         $currentMeeting = $meetingsBySlug[$requestedSlug];
-        $pageTitle = $currentMeeting['title'] . ' — Stenograma TAK';
+        $pageTitle = $currentMeeting['title'] . ' — Transcript TAK';
         $md = file_get_contents($currentMeeting['fullPath']) ?: '';
         $rendered = renderMarkdown($md, $currentMeeting['dirWeb'], $currentMeeting['audioUrl'] !== null);
     } else {
         $viewMode = 'not_found';
         http_response_code(404);
-        $pageTitle = 'Ședință negăsită — Stenograma TAK';
+        $pageTitle = 'Ședință negăsită — Transcript TAK';
     }
 } elseif ($meetings !== []) {
     // Default to latest meeting for instant reading
     $currentMeeting = $meetings[0];
-    $pageTitle = $currentMeeting['title'] . ' — Stenograma TAK';
+    $pageTitle = $currentMeeting['title'] . ' — Transcript TAK';
     $md = file_get_contents($currentMeeting['fullPath']) ?: '';
     $rendered = renderMarkdown($md, $currentMeeting['dirWeb'], $currentMeeting['audioUrl'] !== null);
 } else {
@@ -684,8 +684,8 @@ foreach ($rendered['toc'] as $item) {
         </svg>
       </button>
       <a href="index.php?page=index" class="brand">
-        <span class="brand-mark">S</span>
-        <span>Stenograma TAK</span>
+        <span class="brand-mark">T</span>
+        <span>Transcript TAK</span>
       </a>
       <div class="breadcrumbs">
         <span class="sep">/</span>
@@ -756,7 +756,7 @@ foreach ($rendered['toc'] as $item) {
       </div>
 
       <?php if ($meetings === []): ?>
-        <p class="sidebar-empty">Nu există încă stenograme în <code>meetings/</code>.</p>
+        <p class="sidebar-empty">Nu există încă transcripturi în <code>meetings/</code>.</p>
       <?php else: ?>
         <div id="meetingsNav">
           <?php foreach ($groupedMeetings as $groupLabel => $groupItems): ?>
@@ -802,7 +802,7 @@ foreach ($rendered['toc'] as $item) {
                   <audio <?= $idx === 0 ? 'id="meetingAudio"' : '' ?> controls preload="metadata" src="<?= e((string) $af['url']) ?>"></audio>
                 </div>
               <?php endforeach; ?>
-              <div class="audio-hint">Sfat: apasă pe orice marcaj de timp (ex. <code>01:28</code>) din stenogramă pentru a sări direct în înregistrarea principală.</div>
+              <div class="audio-hint">Sfat: apasă pe orice marcaj de timp (ex. <code>01:28</code>) din transcript pentru a sări direct în înregistrarea principală.</div>
             </div>
           <?php endif; ?>
 
@@ -817,8 +817,8 @@ foreach ($rendered['toc'] as $item) {
 
         <?php elseif ($viewMode === 'home'): ?>
           <div class="markdown-body">
-            <h1>Arhivă Stenograme TAK</h1>
-            <p>Selectează o ședință din lista de mai jos sau din meniul din stânga pentru a citi stenograma completă, deciziile luate și tabelul de sarcini pe persoană.</p>
+            <h1>Arhivă Transcript TAK</h1>
+            <p>Selectează o ședință din lista de mai jos sau din meniul din stânga pentru a citi transcriptul complet, deciziile luate și tabelul de sarcini pe persoană.</p>
           </div>
           <?php if ($meetings === []): ?>
             <p style="color: var(--text-muted);">Nu a fost găsit niciun fișier <code>.md</code> în folderul <code>meetings/</code>.</p>
