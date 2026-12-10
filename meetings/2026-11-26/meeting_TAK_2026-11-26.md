@@ -1,4 +1,4 @@
-# Stenogramă Ședință TAK — 26.11.2026
+# Transcript Ședință TAK — 26.11.2026
 
 - **Data ședinței:** 26.11.2026 (joi, 11:24–12:54)
 - **Data evenimentului principal:** 13.12.2026 (Eveniment de Crăciun TAK)

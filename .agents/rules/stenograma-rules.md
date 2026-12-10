@@ -62,7 +62,7 @@ Rules for the tasks table:
 ## 5. Standard Meeting Markdown Template
 
 ```markdown
-# Stenogramă Ședință — DD.MM.YYYY
+# Transcript Ședință — DD.MM.YYYY
 
 - **Data:** DD.MM.YYYY
 - **Participanți:** Nume 1, Nume 2

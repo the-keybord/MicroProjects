@@ -1,4 +1,4 @@
-# Stenogramă Ședință TAK — 19.11.2026
+# Transcript Ședință TAK — 19.11.2026
 
 - **Data ședinței:** 19.11.2026 (joi, 11:00–12:00)
 - **Data evenimentului planificat:** 13.12.2026 (Eveniment de Crăciun TAK, interval propus 11:00–14:00)

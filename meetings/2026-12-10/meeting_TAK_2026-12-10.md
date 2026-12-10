@@ -1,4 +1,4 @@
-# Stenogramă Ședință TAK — 10.12.2026
+# Transcript Ședință TAK — 10.12.2026
 
 - **Data ședinței:** 10.12.2026 (joi, începând cu 11:30)
 - **Data evenimentului principal:** 13.12.2026 (Eveniment de Crăciun TAK)
