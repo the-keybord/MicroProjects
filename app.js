@@ -47,12 +47,13 @@ class ShopTak {
         window.addEventListener('hashchange', () => this.checkAdminRoute());
         window.addEventListener('popstate', () => this.checkAdminRoute());
 
-        // Pause / resume carousels cleanly when tab visibility changes
+        // Pause / resume carousels cleanly when tab visibility changes (+ refresh live PB data on return)
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) {
                 this.carouselControllers.forEach(ctrl => ctrl.pause('tab'));
             } else {
                 this.carouselControllers.forEach(ctrl => ctrl.resume('tab'));
+                this.loadProducts();
             }
         });
 
@@ -213,11 +214,11 @@ class ShopTak {
         if (this.realtimeSubscribed || !window.shoptakPB?.subscribe) return;
         this.realtimeSubscribed = true;
         let reloadTimer = null;
-        window.shoptakPB.subscribe('shoptak_products', () => {
+        window.shoptakPB.subscribe('shoptak_products/*', () => {
             clearTimeout(reloadTimer);
             reloadTimer = setTimeout(() => {
                 this.loadProducts();
-            }, 300);
+            }, 250);
         });
     }
 

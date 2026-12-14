@@ -257,7 +257,25 @@ class PocketBaseClient {
     subscribe(topic, callback) {
         this.subscriptions.set(topic, callback);
         this.activeTopics.add(topic);
+        if (this.eventSource && this.eventSource.readyState !== EventSource.CLOSED) {
+            this._attachTopicListener(this.eventSource, topic, callback);
+            if (this.clientId) {
+                this._sendSubscriptions();
+            }
+            return;
+        }
         this._ensureRealtimeConnected();
+    }
+
+    _attachTopicListener(es, topic, cb) {
+        es.addEventListener(topic, (event) => {
+            try {
+                const payload = JSON.parse(event.data);
+                cb(payload);
+            } catch (e) {
+                console.error('[ShopTak PB] Error processing SSE frame:', e);
+            }
+        });
     }
 
     unsubscribe(topic) {
@@ -297,14 +315,7 @@ class PocketBaseClient {
             };
 
             for (const [topic, cb] of this.subscriptions.entries()) {
-                es.addEventListener(topic, (event) => {
-                    try {
-                        const payload = JSON.parse(event.data);
-                        cb(payload);
-                    } catch (e) {
-                        console.error('[ShopTak PB] Error processing SSE frame:', e);
-                    }
-                });
+                this._attachTopicListener(es, topic, cb);
             }
         } catch (err) {
             console.warn('[ShopTak PB] Failed to initialize EventSource:', err);
