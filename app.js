@@ -232,15 +232,25 @@ class ShopTak {
         this.carouselControllers = [];
     }
 
+    versionedAssetUrl(url) {
+        if (!url) return '';
+        if (/^(https?:|data:|blob:)/i.test(url)) return url;
+        const ver = (typeof window !== 'undefined' && window.TAKSHOP_VER) ? window.TAKSHOP_VER : '';
+        if (!ver) return url;
+        const sep = url.includes('?') ? '&' : '?';
+        return `${url}${sep}v=${encodeURIComponent(ver)}`;
+    }
+
     renderSlideMarkup(item, fallbackIdx) {
         const safeTitle = this.escapeHtml(item.title);
         const bg = PASTEL_THEMES[(typeof item.theme === 'number' ? item.theme : fallbackIdx) % PASTEL_THEMES.length];
         const icon = this.escapeHtml(item.icon || '🎁');
 
         if (item.image_url) {
+            const imgSrc = this.escapeHtml(this.versionedAssetUrl(item.image_url));
             return `
                 <div class="carousel-slide">
-                    <img src="${this.escapeHtml(item.image_url)}" class="card-img" alt="${safeTitle}" loading="lazy"
+                    <img src="${imgSrc}" class="card-img" alt="${safeTitle}" loading="lazy"
                          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                     <div class="slide-placeholder" style="display: none; background: ${bg};">
                         <div class="slide-placeholder-icon">${icon}</div>

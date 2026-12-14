@@ -101,12 +101,61 @@ if (isset($_GET['api']) && $_GET['api'] === 'token') {
     exit;
 }
 
-// Default action: Serve the ShopTak static application (never cache HTML shell)
+// Default action: Serve the TAK SHOP application with automatic mtime cache-busting & absolute OG/social URLs
 if (file_exists(__DIR__ . '/index.html')) {
+    header('Content-Type: text/html; charset=utf-8');
     header('Cache-Control: no-cache, no-store, must-revalidate');
     header('Pragma: no-cache');
     header('Expires: 0');
-    include __DIR__ . '/index.html';
+
+    $html = file_get_contents(__DIR__ . '/index.html');
+    if ($html !== false) {
+        // Compute automatic cache-busting version from file modification times
+        $watched = [
+            __DIR__ . '/index.html',
+            __DIR__ . '/styles.css',
+            __DIR__ . '/app.js',
+            __DIR__ . '/pb.js',
+            __DIR__ . '/site.webmanifest',
+            __DIR__ . '/favicon.ico',
+            __DIR__ . '/assets/logo.png',
+            __DIR__ . '/assets/og-image.png',
+            __DIR__ . '/assets/favicon.png',
+        ];
+        $productFiles = glob(__DIR__ . '/assets/products/*') ?: [];
+        $sig = '';
+        foreach (array_merge($watched, $productFiles) as $f) {
+            if (is_file($f)) {
+                $sig .= basename($f) . ':' . filemtime($f) . ';';
+            }
+        }
+        $autoVer = substr(md5($sig), 0, 12);
+        $html = preg_replace('/\b2026\d{4}_\d+\b/', $autoVer, $html);
+
+        if (!empty($_SERVER['HTTP_HOST'])) {
+            $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+                || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')
+                || (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443);
+            $scheme = $isHttps ? 'https' : 'http';
+            $scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/'));
+            $basePath = rtrim($scriptDir, '/') . '/';
+            $baseUrl = $scheme . '://' . $_SERVER['HTTP_HOST'] . $basePath;
+
+            $html = str_replace(
+                [
+                    'content="./"',
+                    'content="assets/og-image.png',
+                ],
+                [
+                    'content="' . htmlspecialchars($baseUrl, ENT_QUOTES, 'UTF-8') . '"',
+                    'content="' . htmlspecialchars($baseUrl . 'assets/og-image.png', ENT_QUOTES, 'UTF-8'),
+                ],
+                $html
+            );
+        }
+    }
+
+    echo $html;
     exit;
 }
 
