@@ -66,6 +66,16 @@
         "name": "sort_order",
         "type": "number",
         "required": false
+      },
+      {
+        "name": "price_label",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "hidden",
+        "type": "bool",
+        "required": false
       }
     ],
     "listRule": "",

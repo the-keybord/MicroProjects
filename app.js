@@ -4,7 +4,7 @@
  * with permanent product names and randomized staggered slide delays.
  */
 
-const STORAGE_KEY = 'shoptak_carousel_prods_v10';
+const STORAGE_KEY = 'shoptak_carousel_prods_v12';
 
 const PASTEL_THEMES = [
     'linear-gradient(135deg, #e0f2fe 0%, #bae6fd 50%, #ccfbf1 100%)',
@@ -139,11 +139,11 @@ class ShopTak {
             { id: 'item_20_1', price: 20, title: 'Torba Sport TAK', image_url: 'assets/products/torba-sport-tak.jpg', icon: '🎒', theme: 0, hidden: true },
             { id: 'item_20_2', price: 20, title: 'IQ Puzzle', image_url: 'assets/products/iq-puzzle.png', icon: '🧩', theme: 1, hidden: true },
 
-            // 25 TC — Figurină mare (15cm)
-            { id: 'item_25_1', price: 25, title: 'Figurină mare – Turtă dulce (15cm)', image_url: 'assets/products/big-gingerbread.jpg', icon: '🍪', theme: 1 },
-            { id: 'item_25_2', price: 25, title: 'Figurină mare – Monstruleț (15cm)', image_url: 'assets/products/big-monster.jpg', icon: '👾', theme: 0 },
-            { id: 'item_25_3', price: 25, title: 'Figurină mare – Pisică (15cm)', image_url: 'assets/products/big-cat.jpg', icon: '🐱', theme: 4 },
-            { id: 'item_25_4', price: 25, title: 'Figurină mare – Robot TAK (15cm)', image_url: 'assets/products/big-robot.jpg', icon: '🤖', theme: 3 },
+            // 25 TC — Figurină mare (10cm)
+            { id: 'item_25_1', price: 25, title: 'Figurină mare – Turtă dulce (10cm)', image_url: 'assets/products/big-gingerbread.jpg', icon: '🍪', theme: 1 },
+            { id: 'item_25_2', price: 25, title: 'Figurină mare – Monstruleț (10cm)', image_url: 'assets/products/big-monster.jpg', icon: '👾', theme: 0 },
+            { id: 'item_25_3', price: 25, title: 'Figurină mare – Pisică (10cm)', image_url: 'assets/products/big-cat.jpg', icon: '🐱', theme: 4 },
+            { id: 'item_25_4', price: 25, title: 'Figurină mare – Robot TAK (10cm)', image_url: 'assets/products/big-robot.jpg', icon: '🤖', theme: 3 },
 
             // 4 Mystery cards (?? TC)
             { id: 'item_mystery_1', price: 1001, price_label: '??', title: 'Urmează...', image_url: 'assets/products/coming-soon.jpg', icon: '❓', theme: 0 },
@@ -154,14 +154,16 @@ class ShopTak {
     }
 
     async loadProducts() {
-        // Try PocketBase
+        // Try PocketBase first (live persistent source of truth)
         try {
-            const res = await window.shoptakPB.listRecords('shoptak_products', { perPage: 200, sort: 'price' });
+            const res = await window.shoptakPB.listRecords('shoptak_products', { perPage: 200, sort: 'price,sort_order,created' });
             if (res?.items && res.items.length > 0) {
                 this.products = res.items.map((item, idx) => ({
                     id: item.id,
                     title: item.title || '',
                     price: Number(item.price),
+                    price_label: item.price_label || '',
+                    hidden: Boolean(item.hidden),
                     image_url: item.image ? window.shoptakPB.getFileUrl('shoptak_products', item.id, item.image) : (item.image_url || ''),
                     icon: '🎁',
                     theme: idx % PASTEL_THEMES.length
@@ -169,6 +171,7 @@ class ShopTak {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(this.products));
                 this.renderGallery();
                 this.renderAdminTable();
+                this.ensureRealtimeSync();
                 return;
             }
         } catch {
@@ -204,6 +207,18 @@ class ShopTak {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(this.products));
         this.renderGallery();
         this.renderAdminTable();
+    }
+
+    ensureRealtimeSync() {
+        if (this.realtimeSubscribed || !window.shoptakPB?.subscribe) return;
+        this.realtimeSubscribed = true;
+        let reloadTimer = null;
+        window.shoptakPB.subscribe('shoptak_products', () => {
+            clearTimeout(reloadTimer);
+            reloadTimer = setTimeout(() => {
+                this.loadProducts();
+            }, 300);
+        });
     }
 
     escapeHtml(str) {
