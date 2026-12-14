@@ -4,7 +4,7 @@
  * with permanent product names and randomized staggered slide delays.
  */
 
-const STORAGE_KEY = 'shoptak_carousel_prods_v9';
+const STORAGE_KEY = 'shoptak_carousel_prods_v10';
 
 const PASTEL_THEMES = [
     'linear-gradient(135deg, #e0f2fe 0%, #bae6fd 50%, #ccfbf1 100%)',
@@ -125,19 +125,19 @@ class ShopTak {
             // 7 TC — Robot Clicker (5cm)
             { id: 'item_7_1', price: 7, title: 'Robot Clicker (5cm)', image_url: 'assets/products/robot.jpg', icon: '🤖', theme: 0 },
 
-            // 10 TC — Helix Tree / Paw Clicker (6cm)
-            { id: 'item_10_1', price: 10, title: 'Helix Tree (6cm)', image_url: 'assets/products/christmas-tree.jpg', icon: '🎄', theme: 2 },
-            { id: 'item_10_2', price: 10, title: 'Paw Clicker (6cm)', image_url: 'assets/products/paw-clicker.jpg', icon: '🐾', theme: 4 },
+            // 10 TC — Helix Tree / Paw Clicker (6cm) [hidden]
+            { id: 'item_10_1', price: 10, title: 'Helix Tree (6cm)', image_url: 'assets/products/christmas-tree.jpg', icon: '🎄', theme: 2, hidden: true },
+            { id: 'item_10_2', price: 10, title: 'Paw Clicker (6cm)', image_url: 'assets/products/paw-clicker.jpg', icon: '🐾', theme: 4, hidden: true },
 
-            // 15 TC — Articulated Toys (20cm, ref: https://www.printables.com/@kumss_2119508/models)
-            { id: 'item_15_1', price: 15, title: 'Pește-fierăstrău articulat (20cm)', image_url: 'assets/products/articulated-sawfish.jpg', icon: '🦈', theme: 0, reference_url: 'https://www.printables.com/@kumss_2119508/models' },
-            { id: 'item_15_2', price: 15, title: 'Rechin articulat (20cm)', image_url: 'assets/products/articulated-shark.jpg', icon: '🦈', theme: 2, reference_url: 'https://www.printables.com/@kumss_2119508/models' },
-            { id: 'item_15_3', price: 15, title: 'Șopârlă articulată (20cm)', image_url: 'assets/products/articulated-lizard.jpg', icon: '🦎', theme: 1, reference_url: 'https://www.printables.com/@kumss_2119508/models' },
-            { id: 'item_15_4', price: 15, title: 'Crocodil articulat (20cm)', image_url: 'assets/products/articulated-crocodile.jpg', icon: '🐊', theme: 5, reference_url: 'https://www.printables.com/@kumss_2119508/models' },
+            // 15 TC — Articulated Toys (20cm, ref: https://www.printables.com/@kumss_2119508/models) [hidden]
+            { id: 'item_15_1', price: 15, title: 'Pește-fierăstrău articulat (20cm)', image_url: 'assets/products/articulated-sawfish.jpg', icon: '🦈', theme: 0, reference_url: 'https://www.printables.com/@kumss_2119508/models', hidden: true },
+            { id: 'item_15_2', price: 15, title: 'Rechin articulat (20cm)', image_url: 'assets/products/articulated-shark.jpg', icon: '🦈', theme: 2, reference_url: 'https://www.printables.com/@kumss_2119508/models', hidden: true },
+            { id: 'item_15_3', price: 15, title: 'Șopârlă articulată (20cm)', image_url: 'assets/products/articulated-lizard.jpg', icon: '🦎', theme: 1, reference_url: 'https://www.printables.com/@kumss_2119508/models', hidden: true },
+            { id: 'item_15_4', price: 15, title: 'Crocodil articulat (20cm)', image_url: 'assets/products/articulated-crocodile.jpg', icon: '🐊', theme: 5, reference_url: 'https://www.printables.com/@kumss_2119508/models', hidden: true },
 
-            // 20 TC — Torba Sport TAK / IQ Puzzle
-            { id: 'item_20_1', price: 20, title: 'Torba Sport TAK', image_url: 'assets/products/torba-sport-tak.jpg', icon: '🎒', theme: 0 },
-            { id: 'item_20_2', price: 20, title: 'IQ Puzzle', image_url: 'assets/products/iq-puzzle.png', icon: '🧩', theme: 1 },
+            // 20 TC — Torba Sport TAK / IQ Puzzle [hidden]
+            { id: 'item_20_1', price: 20, title: 'Torba Sport TAK', image_url: 'assets/products/torba-sport-tak.jpg', icon: '🎒', theme: 0, hidden: true },
+            { id: 'item_20_2', price: 20, title: 'IQ Puzzle', image_url: 'assets/products/iq-puzzle.png', icon: '🧩', theme: 1, hidden: true },
 
             // 25 TC — Figurină mare (15cm)
             { id: 'item_25_1', price: 25, title: 'Figurină mare – Turtă dulce (15cm)', image_url: 'assets/products/big-gingerbread.jpg', icon: '🍪', theme: 1 },
@@ -145,11 +145,11 @@ class ShopTak {
             { id: 'item_25_3', price: 25, title: 'Figurină mare – Pisică (15cm)', image_url: 'assets/products/big-cat.jpg', icon: '🐱', theme: 4 },
             { id: 'item_25_4', price: 25, title: 'Figurină mare – Robot TAK (15cm)', image_url: 'assets/products/big-robot.jpg', icon: '🤖', theme: 3 },
 
-            // 30, 35, 40, 50 TC — Mystery products
-            { id: 'item_30_1', price: 30, title: 'Urmează...', image_url: 'assets/products/coming-soon.jpg', icon: '❓', theme: 0 },
-            { id: 'item_35_1', price: 35, title: 'Urmează...', image_url: 'assets/products/coming-soon.jpg', icon: '❓', theme: 2 },
-            { id: 'item_40_1', price: 40, title: 'Urmează...', image_url: 'assets/products/coming-soon.jpg', icon: '❓', theme: 3 },
-            { id: 'item_50_1', price: 50, title: 'Urmează...', image_url: 'assets/products/coming-soon.jpg', icon: '❓', theme: 1 }
+            // 4 Mystery cards (?? TC)
+            { id: 'item_mystery_1', price: 1001, price_label: '??', title: 'Urmează...', image_url: 'assets/products/coming-soon.jpg', icon: '❓', theme: 0 },
+            { id: 'item_mystery_2', price: 1002, price_label: '??', title: 'Urmează...', image_url: 'assets/products/coming-soon.jpg', icon: '❓', theme: 2 },
+            { id: 'item_mystery_3', price: 1003, price_label: '??', title: 'Urmează...', image_url: 'assets/products/coming-soon.jpg', icon: '❓', theme: 3 },
+            { id: 'item_mystery_4', price: 1004, price_label: '??', title: 'Urmează...', image_url: 'assets/products/coming-soon.jpg', icon: '❓', theme: 1 }
         ];
     }
 
@@ -184,6 +184,8 @@ class ShopTak {
                         id: item.id || ('item_' + Math.random().toString(36).substr(2, 6)),
                         title: item.title || '',
                         price: Number(item.price || 1),
+                        price_label: item.price_label || '',
+                        hidden: Boolean(item.hidden),
                         image_url: item.image_url || '',
                         icon: item.icon || '🎁',
                         theme: typeof item.theme === 'number' ? item.theme : (idx % PASTEL_THEMES.length),
@@ -216,6 +218,7 @@ class ShopTak {
     groupProductsByPrice() {
         const map = new Map();
         for (const p of this.products) {
+            if (p.hidden) continue;
             const price = Number(p.price);
             if (!map.has(price)) {
                 map.set(price, []);
@@ -224,7 +227,11 @@ class ShopTak {
         }
         return Array.from(map.entries())
             .sort((a, b) => a[0] - b[0])
-            .map(([price, items]) => ({ price, items }));
+            .map(([price, items]) => ({
+                price,
+                priceLabel: items[0]?.price_label || String(price),
+                items
+            }));
     }
 
     clearCarousels() {
@@ -314,7 +321,7 @@ class ShopTak {
                     </div>
                     <div class="card-footer">
                         <div class="card-title-wrap">
-                            <span class="card-title">${this.escapeHtml(firstItem.title || `${group.price} TC`)}</span>
+                            <span class="card-title">${this.escapeHtml(firstItem.title || `${group.priceLabel} TC`)}</span>
                         </div>
                         <span class="card-price">
                             <svg class="coin-icon" viewBox="0 0 16 16" aria-hidden="true">
@@ -334,7 +341,7 @@ class ShopTak {
                                 <circle cx="8" cy="8" r="5.5" fill="url(#tc-face-${groupIdx})" stroke="#fef3c7" stroke-width="0.7" stroke-opacity="0.85"/>
                                 <ellipse cx="6.2" cy="5.8" rx="1.6" ry="0.9" transform="rotate(-30 6.2 5.8)" fill="#ffffff" fill-opacity="0.65"/>
                             </svg>
-                            <span>${group.price} TC</span>
+                            <span>${this.escapeHtml(group.priceLabel)} TC</span>
                         </span>
                     </div>
                 </article>
@@ -725,11 +732,14 @@ class ShopTak {
                 ? `<img src="${this.escapeHtml(p.image_url)}" style="width: 48px; height: 48px; border-radius: 8px; object-fit: cover;" onerror="this.src='';">`
                 : `<span style="width: 48px; height: 48px; border-radius: 8px; background: ${bg}; display: inline-flex; align-items: center; justify-content: center; font-size: 1.35rem;">${this.escapeHtml(p.icon || '🎁')}</span>`;
 
+            const priceText = this.escapeHtml(p.price_label || p.price);
+            const hiddenTag = p.hidden ? ` <span style="font-size: 0.72rem; padding: 0.12rem 0.45rem; border-radius: 999px; background: #f1f5f9; color: #64748b; margin-left: 0.35rem;">hidden</span>` : '';
+
             return `
-                <tr>
+                <tr${p.hidden ? ' style="opacity: 0.55;"' : ''}>
                     <td>${thumb}</td>
-                    <td>${this.escapeHtml(p.title || '—')}</td>
-                    <td><strong style="font-size: 1rem;">${p.price} TC</strong></td>
+                    <td>${this.escapeHtml(p.title || '—')}${hiddenTag}</td>
+                    <td><strong style="font-size: 1rem;">${priceText} TC</strong></td>
                     <td>
                         <button type="button" class="btn btn-outlined" style="padding: 0.25rem 0.6rem; font-size: 0.8rem;" onclick="app.openEditForm('${p.id}')">Edit</button>
                         <button type="button" class="btn btn-outlined" style="padding: 0.25rem 0.6rem; font-size: 0.8rem; margin-left: 0.3rem; color: #ba1a1a;" onclick="app.deleteProduct('${p.id}')">Delete</button>
