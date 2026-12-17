@@ -80,7 +80,7 @@ body {
    ========================================================================== */
 .gallery-container {
     width: 100%;
-    padding: var(--grid-gap) var(--side-pad) 2.5rem;
+    padding: var(--grid-gap) var(--side-pad) 5.5rem;
 }
 
 .gallery-grid {
@@ -613,4 +613,329 @@ body {
 
 .dropzone input[type="file"] {
     display: none;
+}
+
+/* ==========================================================================
+   Floating 3D TAK Coin Help Tab & FAQ Modal
+   ========================================================================== */
+.tak-help-fab {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.35rem 1.15rem 0.35rem 0.45rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(254, 240, 138, 0.32);
+    background: rgba(15, 23, 42, 0.94);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.3), 0 0 18px rgba(251, 191, 36, 0.16);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.tak-help-fab:hover {
+    transform: translateY(-2px);
+    background: rgba(15, 23, 42, 0.98);
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.36), 0 0 24px rgba(251, 191, 36, 0.26);
+}
+
+.tak-help-fab:active {
+    transform: translateY(0) scale(0.98);
+}
+
+.fab-coin-wrap {
+    width: 56px;
+    height: 56px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: transparent;
+}
+
+.fab-coin-wrap canvas {
+    display: block;
+    width: 56px !important;
+    height: 56px !important;
+}
+
+.fab-label {
+    white-space: nowrap;
+}
+
+/* Modal Backdrop & Card */
+.tak-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    background: rgba(15, 23, 42, 0.52);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    animation: takFadeIn 0.18s ease;
+}
+
+.tak-modal-backdrop[hidden] {
+    display: none;
+}
+
+.tak-modal-card {
+    width: 100%;
+    max-width: 540px;
+    max-height: min(86vh, 680px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.26);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: takPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tak-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.2rem 1.35rem;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+}
+
+.tak-modal-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.tak-modal-coin-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    background: #fef3c7;
+    border: 1px solid #fde68a;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.tak-modal-header h2 {
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.2;
+}
+
+.tak-modal-subtitle {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 0.15rem;
+}
+
+.tak-modal-close {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 1.35rem;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.tak-modal-close:hover {
+    background: #f1f5f9;
+    color: var(--text);
+}
+
+.tak-modal-body {
+    padding: 1.2rem 1.35rem 1.45rem;
+    overflow-y: auto;
+}
+
+.tak-steps {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    margin-bottom: 1.35rem;
+}
+
+.tak-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem 0.85rem;
+    border-radius: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+
+.step-num {
+    width: 26px;
+    height: 26px;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+    color: #ffffff;
+    font-size: 0.82rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 0.05rem;
+    box-shadow: 0 2px 6px rgba(217, 119, 6, 0.3);
+}
+
+.tak-steps strong {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--text);
+    margin-bottom: 0.18rem;
+}
+
+.tak-steps p {
+    font-size: 0.83rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+}
+
+.tak-rule-notice {
+    margin-bottom: 1.25rem;
+    padding: 0.7rem 0.9rem;
+    border-radius: 12px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #92400e;
+    font-size: 0.84rem;
+    line-height: 1.4;
+}
+
+.tak-faq-heading {
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 0.65rem;
+}
+
+.tak-faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.tak-faq-item {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.65rem 0.85rem;
+    background: var(--surface);
+    transition: border-color 0.15s ease;
+}
+
+.tak-faq-item[open] {
+    border-color: #cbd5e1;
+    background: #f8fafc;
+}
+
+.tak-faq-item summary {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.tak-faq-item summary::-webkit-details-marker {
+    display: none;
+}
+
+.tak-faq-item summary::after {
+    content: '+';
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    flex-shrink: 0;
+}
+
+.tak-faq-item[open] summary::after {
+    content: '−';
+}
+
+.tak-faq-item p {
+    margin-top: 0.45rem;
+    font-size: 0.82rem;
+    line-height: 1.48;
+    color: var(--text-muted);
+}
+
+@keyframes takFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes takPopIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 720px) {
+    .gallery-container {
+        padding-bottom: 5rem;
+    }
+
+    .tak-help-fab {
+        right: 12px;
+        bottom: 12px;
+        gap: 0.5rem;
+        padding: 0.28rem 0.9rem 0.28rem 0.35rem;
+        font-size: 0.82rem;
+    }
+
+    .fab-coin-wrap,
+    .fab-coin-wrap canvas {
+        width: 46px !important;
+        height: 46px !important;
+    }
+
+    .tak-modal-backdrop {
+        padding: 0.75rem;
+    }
+
+    .tak-modal-card {
+        border-radius: 18px;
+        max-height: 88dvh;
+    }
+
+    .tak-modal-header,
+    .tak-modal-body {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
 }

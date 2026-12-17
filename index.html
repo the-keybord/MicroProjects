@@ -14,17 +14,17 @@
     <meta name="description" content="TAK SHOP × Tekwill Academy Kids">
 
     <!-- Favicons & App Manifest -->
-    <link rel="shortcut icon" href="favicon.ico?v=20261217_1">
-    <link rel="icon" type="image/x-icon" href="favicon.ico?v=20261217_1">
-    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=20261217_1">
-    <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=20261217_1">
-    <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon.png?v=20261217_1">
-    <link rel="manifest" href="site.webmanifest?v=20261217_1">
+    <link rel="shortcut icon" href="favicon.ico?v=20261217_6">
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=20261217_6">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=20261217_6">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=20261217_6">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon.png?v=20261217_6">
+    <link rel="manifest" href="site.webmanifest?v=20261217_6">
 
     <!-- Schema.org / Messaging Apps (WhatsApp, Viber, Google) -->
     <meta itemprop="name" content="TAK SHOP">
     <meta itemprop="description" content="TAK SHOP × Tekwill Academy Kids">
-    <meta itemprop="image" content="assets/og-image.png?v=20261217_1">
+    <meta itemprop="image" content="assets/og-image.png?v=20261217_6">
 
     <!-- Open Graph / Link Preview (WhatsApp, Telegram, Facebook, iMessage, Viber) -->
     <meta property="og:type" content="website">
@@ -32,8 +32,8 @@
     <meta property="og:title" content="TAK SHOP">
     <meta property="og:description" content="TAK SHOP × Tekwill Academy Kids">
     <meta property="og:url" content="./">
-    <meta property="og:image" content="assets/og-image.png?v=20261217_1">
-    <meta property="og:image:secure_url" content="assets/og-image.png?v=20261217_1">
+    <meta property="og:image" content="assets/og-image.png?v=20261217_6">
+    <meta property="og:image:secure_url" content="assets/og-image.png?v=20261217_6">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -43,10 +43,10 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="TAK SHOP">
     <meta name="twitter:description" content="TAK SHOP × Tekwill Academy Kids">
-    <meta name="twitter:image" content="assets/og-image.png?v=20261217_1">
+    <meta name="twitter:image" content="assets/og-image.png?v=20261217_6">
     <script>
         (function () {
-            var VER = '20261217_1';
+            var VER = '20261217_6';
             window.TAKSHOP_VER = VER;
             try {
                 var url = new URL(window.location.href);
@@ -83,7 +83,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261217_1">
+    <link rel="stylesheet" href="styles.css?v=20261217_6">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
 </head>
@@ -92,7 +92,7 @@
     <!-- Top-Center Logo -->
     <header class="site-header">
         <div class="logo-slot" id="logo-slot">
-            <img src="assets/logo.png?v=20261217_1" alt="TAK SHOP × Tekwill Academy kids" class="site-logo">
+            <img src="assets/logo.png?v=20261217_6" alt="TAK SHOP × Tekwill Academy kids" class="site-logo">
         </div>
     </header>
 
@@ -102,6 +102,96 @@
             <!-- Dynamically populated via app.js -->
         </div>
     </main>
+
+    <!-- Floating Bottom-Right 3D TAK Coin Help Tab -->
+    <button type="button" class="tak-help-fab" id="tak-help-fab" aria-haspopup="dialog" aria-controls="tak-help-modal">
+        <span class="fab-coin-wrap" id="fab-coin-canvas" aria-hidden="true"></span>
+        <span class="fab-label">Cum cumperi cu TAK Coin?</span>
+    </button>
+
+    <!-- Floating Instructions & FAQ Modal -->
+    <div class="tak-modal-backdrop" id="tak-help-modal" role="dialog" aria-modal="true" aria-labelledby="tak-modal-title" hidden>
+        <div class="tak-modal-card">
+            <div class="tak-modal-header">
+                <div class="tak-modal-title-row">
+                    <span class="tak-modal-coin-badge" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="24" height="24">
+                            <defs>
+                                <linearGradient id="modal-tc-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#fef08a"/>
+                                    <stop offset="55%" stop-color="#f59e0b"/>
+                                    <stop offset="100%" stop-color="#b45309"/>
+                                </linearGradient>
+                                <radialGradient id="modal-tc-face" cx="35%" cy="30%" r="70%">
+                                    <stop offset="0%" stop-color="#fef9c3"/>
+                                    <stop offset="50%" stop-color="#fbbf24"/>
+                                    <stop offset="100%" stop-color="#d97706"/>
+                                </radialGradient>
+                            </defs>
+                            <circle cx="12" cy="12" r="10.8" fill="url(#modal-tc-rim)"/>
+                            <circle cx="12" cy="12" r="8.4" fill="url(#modal-tc-face)" stroke="#fef3c7" stroke-width="0.9" stroke-opacity="0.85"/>
+                            <ellipse cx="9.3" cy="8.7" rx="2.4" ry="1.3" transform="rotate(-30 9.3 8.7)" fill="#ffffff" fill-opacity="0.65"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <h2 id="tak-modal-title">Cum cumperi cu TAK Coin?</h2>
+                        <p class="tak-modal-subtitle">Ghid rapid &amp; Întrebări frecvente</p>
+                    </div>
+                </div>
+                <button type="button" class="tak-modal-close" id="tak-modal-close" aria-label="Închide">&times;</button>
+            </div>
+
+            <div class="tak-modal-body">
+                <ol class="tak-steps">
+                    <li>
+                        <span class="step-num">1</span>
+                        <div>
+                            <strong>Primești câte un TAK Coin la fiecare prezență</strong>
+                            <p>Primește câte un TAK Coin la fiecare prezență la cursuri și adună-le pentru jucăriile tale preferate.</p>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="step-num">2</span>
+                        <div>
+                            <strong>Întreabă mentorul de sesiunea de vânzare</strong>
+                            <p>Întreabă mentorul când este următoarea sesiune de vânzare și pregătește TAK Coin-urile din timp.</p>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="step-num">3</span>
+                        <div>
+                            <strong>Spune clar ce jucării vrei să cumperi</strong>
+                            <p>Exprimă clar mentorului ce jucării ai dori să cumperi, iar el le va pregăti în limita stocului disponibil.</p>
+                        </div>
+                    </li>
+                </ol>
+
+                <div class="tak-rule-notice">
+                    <strong>Important:</strong> Jucăriile cumpărate cu TAK Coin nu se returnează.
+                </div>
+
+                <h3 class="tak-faq-heading">Întrebări frecvente (FAQ)</h3>
+                <div class="tak-faq-list">
+                    <details class="tak-faq-item" open>
+                        <summary>Pot strânge TAK Coins de la mai multe cursuri?</summary>
+                        <p>Da! Primești câte un TAK Coin la fiecare prezență și îi poți păstra ca să îți iei jucării mai mari, precum figurinele de 10cm.</p>
+                    </details>
+                    <details class="tak-faq-item">
+                        <summary>Pot alege modelul sau culoarea?</summary>
+                        <p>Da, în limita stocului. Spune-i clar mentorului ce model îți dorești din carusel, iar el îl va pregăti pentru următoarea sesiune de vânzare.</p>
+                    </details>
+                    <details class="tak-faq-item">
+                        <summary>Pot returna sau schimba o jucărie după cumpărare?</summary>
+                        <p>Nu — jucăriile cumpărate cu TAK Coin nu se returnează, așa că alege cu atenție modelul dorit înainte de sesiunea de vânzare.</p>
+                    </details>
+                    <details class="tak-faq-item">
+                        <summary>Ce sunt cardurile cu „Urmează...” și „??”?</summary>
+                        <p>Sunt jucării surpriză noi pe care le pregătim curând pentru TAK SHOP! Revino periodic să vezi ce apare nou.</p>
+                    </details>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Admin Overlay (accessible via /admin or #admin) -->
     <div class="admin-overlay" id="admin-view" style="display: none;">
@@ -194,7 +284,7 @@
     </div>
 
     <!-- Scripts -->
-    <script src="pb.js?v=20261217_1"></script>
-    <script src="app.js?v=20261217_1"></script>
+    <script src="pb.js?v=20261217_6"></script>
+    <script src="app.js?v=20261217_6"></script>
 </body>
 </html>

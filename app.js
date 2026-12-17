@@ -41,6 +41,8 @@ class ShopTak {
 
     async init() {
         this.setupAdminListeners();
+        this.setupHelpWidget();
+        this.initFabCoin3D();
 
         // Check Admin Route immediately for display toggle
         this.checkAdminRoute();
@@ -920,6 +922,168 @@ class ShopTak {
     }
 
     // ======================================================================
+    // Floating 3D TAK Coin Help Tab & FAQ Modal
+    // ======================================================================
+    setupHelpWidget() {
+        const fab = document.getElementById('tak-help-fab');
+        const modal = document.getElementById('tak-help-modal');
+        const closeBtn = document.getElementById('tak-modal-close');
+        if (!fab || !modal) return;
+
+        const openModal = () => {
+            modal.hidden = false;
+            document.body.style.overflow = 'hidden';
+            closeBtn?.focus();
+        };
+
+        const closeModal = () => {
+            if (modal.hidden) return;
+            modal.hidden = true;
+            document.body.style.overflow = '';
+            fab.focus();
+        };
+
+        fab.addEventListener('click', openModal);
+        closeBtn?.addEventListener('click', closeModal);
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modal.hidden) {
+                closeModal();
+            }
+        });
+    }
+
+    initFabCoin3D() {
+        const container = document.getElementById('fab-coin-canvas');
+        if (!container) return;
+
+        const renderFallbackSvg = () => {
+            container.innerHTML = `
+                <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="fab-fb-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#fef08a"/>
+                            <stop offset="55%" stop-color="#f59e0b"/>
+                            <stop offset="100%" stop-color="#b45309"/>
+                        </linearGradient>
+                        <radialGradient id="fab-fb-face" cx="35%" cy="30%" r="70%">
+                            <stop offset="0%" stop-color="#fef9c3"/>
+                            <stop offset="50%" stop-color="#fbbf24"/>
+                            <stop offset="100%" stop-color="#d97706"/>
+                        </radialGradient>
+                    </defs>
+                    <circle cx="12" cy="12" r="10.5" fill="url(#fab-fb-rim)"/>
+                    <circle cx="12" cy="12" r="8.2" fill="url(#fab-fb-face)" stroke="#fef3c7" stroke-width="0.9"/>
+                </svg>
+            `;
+        };
+
+        if (typeof THREE === 'undefined') {
+            renderFallbackSvg();
+            return;
+        }
+
+        let renderer;
+        try {
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        } catch {
+            renderFallbackSvg();
+            return;
+        }
+
+        const size = 56;
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+        camera.position.set(0, 0.12, 4.7);
+        camera.lookAt(0, 0, 0);
+
+        renderer.setSize(size, size);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        container.innerHTML = '';
+        container.appendChild(renderer.domElement);
+
+        // Balanced studio lighting for rich gold contrast (not washed out)
+        scene.add(new THREE.HemisphereLight(0xfffbeb, 0x92400e, 0.7));
+        scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+
+        const frontLight = new THREE.DirectionalLight(0xfff7d6, 1.35);
+        frontLight.position.set(4, 5, 4.5);
+        scene.add(frontLight);
+
+        const fillLight = new THREE.DirectionalLight(0xfde68a, 0.55);
+        fillLight.position.set(-4, -2, 3);
+        scene.add(fillLight);
+
+        const backLight = new THREE.DirectionalLight(0xfef3c7, 0.65);
+        backLight.position.set(0, 2, -5);
+        scene.add(backLight);
+
+        const mat = new THREE.MeshStandardMaterial({
+            color: 0xf59e0b,
+            emissive: 0x78350f,
+            emissiveIntensity: 0.08,
+            metalness: 0.38,
+            roughness: 0.34,
+            polygonOffset: true,
+            polygonOffsetFactor: 1,
+            polygonOffsetUnits: 1
+        });
+
+        const lineMat = new THREE.LineBasicMaterial({
+            color: 0x451a03,
+            transparent: true,
+            opacity: 0.72
+        });
+
+        const buildOutlinedCoin = (geo) => {
+            const group = new THREE.Group();
+            group.add(new THREE.Mesh(geo, mat));
+            const edges = new THREE.EdgesGeometry(geo, 18);
+            group.add(new THREE.LineSegments(edges, lineMat));
+            return group;
+        };
+
+        // Procedural fallback disk until takCoinXa.stl finishes loading
+        const fallbackGeo = new THREE.CylinderGeometry(1.4, 1.4, 0.22, 36);
+        fallbackGeo.rotateX(Math.PI / 2);
+        let fabCoinMesh = buildOutlinedCoin(fallbackGeo);
+        scene.add(fabCoinMesh);
+
+        if (typeof THREE.STLLoader !== 'undefined') {
+            const loader = new THREE.STLLoader();
+            const stlUrl = this.versionedAssetUrl('takCoinXa.stl');
+            loader.load(stlUrl, (geo) => {
+                geo.computeVertexNormals();
+                geo.center();
+                geo.computeBoundingSphere();
+                const r = geo.boundingSphere ? geo.boundingSphere.radius : 1;
+                const s = 1.42 / r;
+                geo.scale(s, s, s);
+                scene.remove(fabCoinMesh);
+                fabCoinMesh = buildOutlinedCoin(geo);
+                fabCoinMesh.rotation.x = 0.1;
+                scene.add(fabCoinMesh);
+            }, undefined, () => {
+                // Keep procedural gold coin if STL fails
+            });
+        }
+
+        const animate = () => {
+            requestAnimationFrame(animate);
+            if (!document.hidden && fabCoinMesh) {
+                fabCoinMesh.rotation.y += 0.025;
+                renderer.render(scene, camera);
+            }
+        };
+        animate();
+    }
+
+    // ======================================================================
     // 3D Coin Viewer in Admin
     // ======================================================================
     initCoin3D() {
@@ -955,7 +1119,7 @@ class ShopTak {
 
         if (typeof THREE.STLLoader !== 'undefined') {
             const loader = new THREE.STLLoader();
-            loader.load('coin.stl', (geo) => {
+            loader.load(this.versionedAssetUrl('takCoinXa.stl'), (geo) => {
                 this.applyStlGeo(geo);
             }, undefined, () => {});
         }

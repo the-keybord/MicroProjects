@@ -118,6 +118,7 @@ if (file_exists(__DIR__ . '/index.html')) {
             __DIR__ . '/pb.js',
             __DIR__ . '/site.webmanifest',
             __DIR__ . '/favicon.ico',
+            __DIR__ . '/takCoinXa.stl',
             __DIR__ . '/assets/logo.png',
             __DIR__ . '/assets/og-image.png',
             __DIR__ . '/assets/favicon.png',
