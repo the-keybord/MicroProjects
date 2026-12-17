@@ -12,6 +12,16 @@
         "presentable": true
       },
       {
+        "name": "title_ru",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "title_en",
+        "type": "text",
+        "required": false
+      },
+      {
         "name": "description",
         "type": "text",
         "required": false

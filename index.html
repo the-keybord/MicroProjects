@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ro">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,17 +14,17 @@
     <meta name="description" content="TAK SHOP × Tekwill Academy Kids">
 
     <!-- Favicons & App Manifest -->
-    <link rel="shortcut icon" href="favicon.ico?v=20261217_6">
-    <link rel="icon" type="image/x-icon" href="favicon.ico?v=20261217_6">
-    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=20261217_6">
-    <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=20261217_6">
-    <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon.png?v=20261217_6">
-    <link rel="manifest" href="site.webmanifest?v=20261217_6">
+    <link rel="shortcut icon" href="favicon.ico?v=20261217_8">
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=20261217_8">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=20261217_8">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=20261217_8">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon.png?v=20261217_8">
+    <link rel="manifest" href="site.webmanifest?v=20261217_8">
 
     <!-- Schema.org / Messaging Apps (WhatsApp, Viber, Google) -->
     <meta itemprop="name" content="TAK SHOP">
     <meta itemprop="description" content="TAK SHOP × Tekwill Academy Kids">
-    <meta itemprop="image" content="assets/og-image.png?v=20261217_6">
+    <meta itemprop="image" content="assets/og-image.png?v=20261217_8">
 
     <!-- Open Graph / Link Preview (WhatsApp, Telegram, Facebook, iMessage, Viber) -->
     <meta property="og:type" content="website">
@@ -32,8 +32,8 @@
     <meta property="og:title" content="TAK SHOP">
     <meta property="og:description" content="TAK SHOP × Tekwill Academy Kids">
     <meta property="og:url" content="./">
-    <meta property="og:image" content="assets/og-image.png?v=20261217_6">
-    <meta property="og:image:secure_url" content="assets/og-image.png?v=20261217_6">
+    <meta property="og:image" content="assets/og-image.png?v=20261217_8">
+    <meta property="og:image:secure_url" content="assets/og-image.png?v=20261217_8">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -43,10 +43,10 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="TAK SHOP">
     <meta name="twitter:description" content="TAK SHOP × Tekwill Academy Kids">
-    <meta name="twitter:image" content="assets/og-image.png?v=20261217_6">
+    <meta name="twitter:image" content="assets/og-image.png?v=20261217_8">
     <script>
         (function () {
-            var VER = '20261217_6';
+            var VER = '20261217_8';
             window.TAKSHOP_VER = VER;
             try {
                 var url = new URL(window.location.href);
@@ -83,7 +83,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261217_6">
+    <link rel="stylesheet" href="styles.css?v=20261217_8">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
 </head>
@@ -92,7 +92,7 @@
     <!-- Top-Center Logo -->
     <header class="site-header">
         <div class="logo-slot" id="logo-slot">
-            <img src="assets/logo.png?v=20261217_6" alt="TAK SHOP × Tekwill Academy kids" class="site-logo">
+            <img src="assets/logo.png?v=20261217_8" alt="TAK SHOP × Tekwill Academy kids" class="site-logo">
         </div>
     </header>
 
@@ -103,11 +103,18 @@
         </div>
     </main>
 
-    <!-- Floating Bottom-Right 3D TAK Coin Help Tab -->
-    <button type="button" class="tak-help-fab" id="tak-help-fab" aria-haspopup="dialog" aria-controls="tak-help-modal">
-        <span class="fab-coin-wrap" id="fab-coin-canvas" aria-hidden="true"></span>
-        <span class="fab-label">Cum cumperi cu TAK Coin?</span>
-    </button>
+    <!-- Floating Bottom-Right Dock: 3D TAK Coin Help Pill + Compact Language Pill -->
+    <div class="tak-floating-dock">
+        <button type="button" class="tak-help-fab" id="tak-help-fab" aria-haspopup="dialog" aria-controls="tak-help-modal">
+            <span class="fab-coin-wrap" id="fab-coin-canvas" aria-hidden="true"></span>
+            <span class="fab-label" id="fab-help-label">Cum cumperi cu TAK Coin?</span>
+        </button>
+        <div class="lang-switcher" id="lang-switcher" role="group" aria-label="Language">
+            <button type="button" class="lang-btn active" data-lang="ro" aria-pressed="true">RO</button>
+            <button type="button" class="lang-btn" data-lang="ru" aria-pressed="false">RU</button>
+            <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+    </div>
 
     <!-- Floating Instructions & FAQ Modal -->
     <div class="tak-modal-backdrop" id="tak-help-modal" role="dialog" aria-modal="true" aria-labelledby="tak-modal-title" hidden>
@@ -135,13 +142,13 @@
                     </span>
                     <div>
                         <h2 id="tak-modal-title">Cum cumperi cu TAK Coin?</h2>
-                        <p class="tak-modal-subtitle">Ghid rapid &amp; Întrebări frecvente</p>
+                        <p class="tak-modal-subtitle" id="tak-modal-subtitle">Ghid rapid &amp; Întrebări frecvente</p>
                     </div>
                 </div>
                 <button type="button" class="tak-modal-close" id="tak-modal-close" aria-label="Închide">&times;</button>
             </div>
 
-            <div class="tak-modal-body">
+            <div class="tak-modal-body" id="tak-modal-body">
                 <ol class="tak-steps">
                     <li>
                         <span class="step-num">1</span>
@@ -239,8 +246,18 @@
                 <input type="hidden" id="edit-id">
 
                 <div class="form-field">
-                    <label class="form-label" for="edit-title">Product Name</label>
-                    <input type="text" id="edit-title" class="form-input" placeholder="e.g. Robot">
+                    <label class="form-label" for="edit-title">Product Name (RO)</label>
+                    <input type="text" id="edit-title" class="form-input" placeholder="e.g. Robot Clicker (5cm)">
+                </div>
+
+                <div class="form-field" style="margin-top: 0.75rem;">
+                    <label class="form-label" for="edit-title-ru">Product Name (RU)</label>
+                    <input type="text" id="edit-title-ru" class="form-input" placeholder="e.g. Робот-кликер (5см)">
+                </div>
+
+                <div class="form-field" style="margin-top: 0.75rem;">
+                    <label class="form-label" for="edit-title-en">Product Name (EN)</label>
+                    <input type="text" id="edit-title-en" class="form-input" placeholder="e.g. Robot Clicker (5cm)">
                 </div>
 
                 <div class="form-field" style="margin-top: 1rem;">
@@ -284,7 +301,7 @@
     </div>
 
     <!-- Scripts -->
-    <script src="pb.js?v=20261217_6"></script>
-    <script src="app.js?v=20261217_6"></script>
+    <script src="pb.js?v=20261217_8"></script>
+    <script src="app.js?v=20261217_8"></script>
 </body>
 </html>

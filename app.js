@@ -4,7 +4,143 @@
  * with permanent product names and randomized staggered slide delays.
  */
 
-const STORAGE_KEY = 'shoptak_carousel_prods_v12';
+const STORAGE_KEY = 'shoptak_carousel_prods_v13';
+const LANG_STORAGE_KEY = 'takshop_lang';
+
+const I18N = {
+    ro: {
+        fabLabel: 'Cum cumperi cu TAK Coin?',
+        modalTitle: 'Cum cumperi cu TAK Coin?',
+        modalSubtitle: 'Ghid rapid & Întrebări frecvente',
+        closeAria: 'Închide',
+        photoSoon: 'Poză în curând',
+        prevAria: 'Produsul anterior',
+        nextAria: 'Produsul următor',
+        steps: [
+            {
+                title: 'Primești câte un TAK Coin la fiecare prezență',
+                body: 'Primește câte un TAK Coin la fiecare prezență la cursuri și adună-le pentru jucăriile tale preferate.'
+            },
+            {
+                title: 'Întreabă mentorul de sesiunea de vânzare',
+                body: 'Întreabă mentorul când este următoarea sesiune de vânzare și pregătește TAK Coin-urile din timp.'
+            },
+            {
+                title: 'Spune clar ce jucării vrei să cumperi',
+                body: 'Exprimă clar mentorului ce jucării ai dori să cumperi, iar el le va pregăti în limita stocului disponibil.'
+            }
+        ],
+        noticePrefix: 'Important:',
+        noticeText: 'Jucăriile cumpărate cu TAK Coin nu se returnează.',
+        faqHeading: 'Întrebări frecvente (FAQ)',
+        faq: [
+            {
+                q: 'Pot strânge TAK Coins de la mai multe cursuri?',
+                a: 'Da! Primești câte un TAK Coin la fiecare prezență și îi poți păstra ca să îți iei jucării mai mari, precum figurinele de 10cm.'
+            },
+            {
+                q: 'Pot alege modelul sau culoarea?',
+                a: 'Da, în limita stocului. Spune-i clar mentorului ce model îți dorești din carusel, iar el îl va pregăti pentru următoarea sesiune de vânzare.'
+            },
+            {
+                q: 'Pot returna sau schimba o jucărie după cumpărare?',
+                a: 'Nu — jucăriile cumpărate cu TAK Coin nu se returnează, așa că alege cu atenție modelul dorit înainte de sesiunea de vânzare.'
+            },
+            {
+                q: 'Ce sunt cardurile cu „Urmează...” și „??”?',
+                a: 'Sunt jucării surpriză noi pe care le pregătim curând pentru TAK SHOP! Revino periodic să vezi ce apare nou.'
+            }
+        ]
+    },
+    ru: {
+        fabLabel: 'Как купить за TAK Coin?',
+        modalTitle: 'Как купить за TAK Coin?',
+        modalSubtitle: 'Краткая инструкция и частые вопросы',
+        closeAria: 'Закрыть',
+        photoSoon: 'Фото скоро',
+        prevAria: 'Предыдущий товар',
+        nextAria: 'Следующий товар',
+        steps: [
+            {
+                title: 'Получай по 1 TAK Coin за каждое посещение',
+                body: 'Получай по одному TAK Coin за каждое посещение занятий и копи их на любимые игрушки.'
+            },
+            {
+                title: 'Узнай у ментора дату следующей ярмарки',
+                body: 'Спроси у ментора, когда будет следующая сессия продаж, и заранее подготовь свои TAK Coin.'
+            },
+            {
+                title: 'Чётко скажи ментору, какие игрушки хочешь',
+                body: 'Ясно назови ментору, какие игрушки хочешь купить, и он подготовит их в пределах наличия.'
+            }
+        ],
+        noticePrefix: 'Важно:',
+        noticeText: 'Игрушки, купленные за TAK Coin, возврату и обмену не подлежат.',
+        faqHeading: 'Частые вопросы (FAQ)',
+        faq: [
+            {
+                q: 'Можно ли копить TAK Coin с нескольких занятий?',
+                a: 'Да! За каждое посещение ты получаешь TAK Coin и можешь копить их на более крупные игрушки, например фигурки 10см.'
+            },
+            {
+                q: 'Можно ли выбрать модель или цвет?',
+                a: 'Да, в пределах наличия. Чётко скажи ментору, какую модель из карусели ты хочешь, и он подготовит её к следующей сессии продаж.'
+            },
+            {
+                q: 'Можно ли вернуть или обменять игрушку после покупки?',
+                a: 'Нет — игрушки, купленные за TAK Coin, не возвращаются, поэтому внимательно выбирай модель заранее.'
+            },
+            {
+                q: 'Что означают карточки «Скоро...» и «??»?',
+                a: 'Это новые игрушки-сюрпризы, которые скоро появятся в TAK SHOP! Заглядывай периодически.'
+            }
+        ]
+    },
+    en: {
+        fabLabel: 'How to buy with TAK Coin?',
+        modalTitle: 'How to buy with TAK Coin?',
+        modalSubtitle: 'Quick Guide & FAQ',
+        closeAria: 'Close',
+        photoSoon: 'Photo coming soon',
+        prevAria: 'Previous item',
+        nextAria: 'Next item',
+        steps: [
+            {
+                title: 'Earn 1 TAK Coin for every class you attend',
+                body: 'Receive one TAK Coin for each class attendance and collect them for your favorite toys.'
+            },
+            {
+                title: 'Ask your mentor about the next sale session',
+                body: 'Ask your mentor when the next sale session takes place and have your TAK Coins ready.'
+            },
+            {
+                title: 'Clearly tell your mentor which toys you want',
+                body: 'Let your mentor know clearly which toys you would like to buy, and they will prepare them while stocks last.'
+            }
+        ],
+        noticePrefix: 'Important:',
+        noticeText: 'Toys bought with TAK Coins are non-returnable.',
+        faqHeading: 'Frequently Asked Questions (FAQ)',
+        faq: [
+            {
+                q: 'Can I save TAK Coins across multiple classes?',
+                a: 'Yes! You earn one TAK Coin per attendance and can save them up for bigger prizes like the 10cm big figurines.'
+            },
+            {
+                q: 'Can I choose the model or color?',
+                a: 'Yes, subject to stock availability. Clearly tell your mentor which model from the carousel you want before the next sale session.'
+            },
+            {
+                q: 'Can I return or exchange a toy after buying it?',
+                a: 'No — toys purchased with TAK Coins cannot be returned, so choose your favorite model carefully.'
+            },
+            {
+                q: 'What are the "Coming soon..." and "??" cards?',
+                a: 'Those are upcoming surprise toys we are preparing for TAK SHOP! Check back soon to see what drops next.'
+            }
+        ]
+    }
+};
 
 const PASTEL_THEMES = [
     'linear-gradient(135deg, #e0f2fe 0%, #bae6fd 50%, #ccfbf1 100%)',
@@ -36,10 +172,29 @@ class ShopTak {
         this.products = [];
         this.coinViewer = null;
         this.carouselControllers = [];
+        this.lang = this.detectInitialLanguage();
         this.init();
     }
 
+    detectInitialLanguage() {
+        try {
+            const param = new URLSearchParams(window.location.search).get('lang');
+            if (param && I18N[param.toLowerCase()]) {
+                const l = param.toLowerCase();
+                localStorage.setItem(LANG_STORAGE_KEY, l);
+                return l;
+            }
+            const saved = localStorage.getItem(LANG_STORAGE_KEY);
+            if (saved && I18N[saved]) return saved;
+        } catch {
+            // Storage unavailable
+        }
+        return 'ro';
+    }
+
     async init() {
+        this.setupLanguageSwitcher();
+        this.applyLanguage(false);
         this.setupAdminListeners();
         this.setupHelpWidget();
         this.initFabCoin3D();
@@ -113,47 +268,134 @@ class ShopTak {
     getDefaultProducts() {
         return [
             // 1 TC — Sticker la alegere
-            { id: 'item_1_1', price: 1, title: 'Sticker la alegere', image_url: 'assets/products/sticker-1.jpg', icon: '✨', theme: 0 },
-            { id: 'item_1_2', price: 1, title: 'Sticker la alegere', image_url: 'assets/products/sticker-2.jpg', icon: '✨', theme: 2 },
-            { id: 'item_1_3', price: 1, title: 'Sticker la alegere', image_url: 'assets/products/sticker-3.jpg', icon: '✨', theme: 3 },
-            { id: 'item_1_4', price: 1, title: 'Sticker la alegere', image_url: 'assets/products/sticker-4.jpg', icon: '✨', theme: 1 },
+            { id: 'item_1_1', price: 1, title: 'Sticker la alegere', title_ru: 'Стикер на выбор', title_en: 'Sticker of choice', image_url: 'assets/products/sticker-1.jpg', icon: '✨', theme: 0 },
+            { id: 'item_1_2', price: 1, title: 'Sticker la alegere', title_ru: 'Стикер на выбор', title_en: 'Sticker of choice', image_url: 'assets/products/sticker-2.jpg', icon: '✨', theme: 2 },
+            { id: 'item_1_3', price: 1, title: 'Sticker la alegere', title_ru: 'Стикер на выбор', title_en: 'Sticker of choice', image_url: 'assets/products/sticker-3.jpg', icon: '✨', theme: 3 },
+            { id: 'item_1_4', price: 1, title: 'Sticker la alegere', title_ru: 'Стикер на выбор', title_en: 'Sticker of choice', image_url: 'assets/products/sticker-4.jpg', icon: '✨', theme: 1 },
 
             // 2 TC — 5 Mini figurines (~2cm)
-            { id: 'item_2_1', price: 2, title: 'Mini figurină – Pisică (~2cm)', image_url: 'assets/products/mini-cat.jpg', icon: '🐱', theme: 3 },
-            { id: 'item_2_2', price: 2, title: 'Mini figurină – Turtă dulce (~2cm)', image_url: 'assets/products/mini-gingerbread.jpg', icon: '🍪', theme: 1 },
-            { id: 'item_2_3', price: 2, title: 'Mini figurină – Monstruleț (~2cm)', image_url: 'assets/products/mini-monster.jpg', icon: '👾', theme: 0 },
-            { id: 'item_2_4', price: 2, title: 'Mini figurină – Brăduț (~2cm)', image_url: 'assets/products/mini-tree.jpg', icon: '🎄', theme: 5 },
-            { id: 'item_2_5', price: 2, title: 'Mini figurină – Robot TAK (~2cm)', image_url: 'assets/products/mini-robot.jpg', icon: '🤖', theme: 4 },
+            { id: 'item_2_1', price: 2, title: 'Mini figurină – Pisică (~2cm)', title_ru: 'Мини-фигурка – Котик (~2см)', title_en: 'Mini figurine – Cat (~2cm)', image_url: 'assets/products/mini-cat.jpg', icon: '🐱', theme: 3 },
+            { id: 'item_2_2', price: 2, title: 'Mini figurină – Turtă dulce (~2cm)', title_ru: 'Мини-фигурка – Пряник (~2см)', title_en: 'Mini figurine – Gingerbread (~2cm)', image_url: 'assets/products/mini-gingerbread.jpg', icon: '🍪', theme: 1 },
+            { id: 'item_2_3', price: 2, title: 'Mini figurină – Monstruleț (~2cm)', title_ru: 'Мини-фигурка – Монстрик (~2см)', title_en: 'Mini figurine – Monster (~2cm)', image_url: 'assets/products/mini-monster.jpg', icon: '👾', theme: 0 },
+            { id: 'item_2_4', price: 2, title: 'Mini figurină – Brăduț (~2cm)', title_ru: 'Мини-фигурка – Ёлочка (~2см)', title_en: 'Mini figurine – Mini Tree (~2cm)', image_url: 'assets/products/mini-tree.jpg', icon: '🎄', theme: 5 },
+            { id: 'item_2_5', price: 2, title: 'Mini figurină – Robot TAK (~2cm)', title_ru: 'Мини-фигурка – Робот TAK (~2см)', title_en: 'Mini figurine – TAK Robot (~2cm)', image_url: 'assets/products/mini-robot.jpg', icon: '🤖', theme: 4 },
 
-            // 7 TC — Robot Clicker (5cm)
-            { id: 'item_7_1', price: 7, title: 'Robot Clicker (5cm)', image_url: 'assets/products/robot.jpg', icon: '🤖', theme: 0 },
+            // 10 TC — Clickers & Helix Tree
+            { id: 'item_10_robot', price: 10, title: 'Robot Clicker (5cm)', title_ru: 'Робот-кликер (5см)', title_en: 'Robot Clicker (5cm)', image_url: 'assets/products/robot.jpg', icon: '🤖', theme: 0 },
+            { id: 'item_10_cat', price: 10, title: 'Cat Clicker (5cm)', title_ru: 'Котик-кликер (5см)', title_en: 'Cat Clicker (5cm)', image_url: 'assets/products/cat-clicker.jpg', icon: '🐱', theme: 4 },
+            { id: 'item_10_1', price: 10, title: 'Helix Tree (6cm)', title_ru: 'Спиральная ёлочка (6см)', title_en: 'Helix Tree (6cm)', image_url: 'assets/products/christmas-tree.jpg', icon: '🎄', theme: 2 },
+            { id: 'item_10_2', price: 10, title: 'Paw Clicker (6cm)', title_ru: 'Лапка-кликер (6см)', title_en: 'Paw Clicker (6cm)', image_url: 'assets/products/paw-clicker.jpg', icon: '🐾', theme: 4, hidden: true },
 
-            // 10 TC — Helix Tree / Paw Clicker (6cm) [hidden]
-            { id: 'item_10_1', price: 10, title: 'Helix Tree (6cm)', image_url: 'assets/products/christmas-tree.jpg', icon: '🎄', theme: 2, hidden: true },
-            { id: 'item_10_2', price: 10, title: 'Paw Clicker (6cm)', image_url: 'assets/products/paw-clicker.jpg', icon: '🐾', theme: 4, hidden: true },
+            // 15 TC — Articulated Toys (20cm) [hidden]
+            { id: 'item_15_1', price: 15, title: 'Pește-fierăstrău articulat (20cm)', title_ru: 'Подвижная рыба-пила (20см)', title_en: 'Articulated Sawfish (20cm)', image_url: 'assets/products/articulated-sawfish.jpg', icon: '🦈', theme: 0, reference_url: 'https://www.printables.com/@kumss_2119508/models', hidden: true },
+            { id: 'item_15_2', price: 15, title: 'Rechin articulat (20cm)', title_ru: 'Подвижная акула (20см)', title_en: 'Articulated Shark (20cm)', image_url: 'assets/products/articulated-shark.jpg', icon: '🦈', theme: 2, reference_url: 'https://www.printables.com/@kumss_2119508/models', hidden: true },
+            { id: 'item_15_3', price: 15, title: 'Șopârlă articulată (20cm)', title_ru: 'Подвижная ящерица (20см)', title_en: 'Articulated Lizard (20cm)', image_url: 'assets/products/articulated-lizard.jpg', icon: '🦎', theme: 1, reference_url: 'https://www.printables.com/@kumss_2119508/models', hidden: true },
+            { id: 'item_15_4', price: 15, title: 'Crocodil articulat (20cm)', title_ru: 'Подвижный крокодил (20см)', title_en: 'Articulated Crocodile (20cm)', image_url: 'assets/products/articulated-crocodile.jpg', icon: '🐊', theme: 5, reference_url: 'https://www.printables.com/@kumss_2119508/models', hidden: true },
 
-            // 15 TC — Articulated Toys (20cm, ref: https://www.printables.com/@kumss_2119508/models) [hidden]
-            { id: 'item_15_1', price: 15, title: 'Pește-fierăstrău articulat (20cm)', image_url: 'assets/products/articulated-sawfish.jpg', icon: '🦈', theme: 0, reference_url: 'https://www.printables.com/@kumss_2119508/models', hidden: true },
-            { id: 'item_15_2', price: 15, title: 'Rechin articulat (20cm)', image_url: 'assets/products/articulated-shark.jpg', icon: '🦈', theme: 2, reference_url: 'https://www.printables.com/@kumss_2119508/models', hidden: true },
-            { id: 'item_15_3', price: 15, title: 'Șopârlă articulată (20cm)', image_url: 'assets/products/articulated-lizard.jpg', icon: '🦎', theme: 1, reference_url: 'https://www.printables.com/@kumss_2119508/models', hidden: true },
-            { id: 'item_15_4', price: 15, title: 'Crocodil articulat (20cm)', image_url: 'assets/products/articulated-crocodile.jpg', icon: '🐊', theme: 5, reference_url: 'https://www.printables.com/@kumss_2119508/models', hidden: true },
+            // 20 TC — Torba Sport TAK / IQ Puzzle [hidden] + Big Figurines (10cm)
+            { id: 'item_20_1', price: 20, title: 'Torba Sport TAK', title_ru: 'Спортивная сумка TAK', title_en: 'TAK Sport Bag', image_url: 'assets/products/torba-sport-tak.jpg', icon: '🎒', theme: 0, hidden: true },
+            { id: 'item_20_2', price: 20, title: 'IQ Puzzle', title_ru: 'IQ-головоломка', title_en: 'IQ Puzzle', image_url: 'assets/products/iq-puzzle.png', icon: '🧩', theme: 1, hidden: true },
+            { id: 'item_25_1', price: 20, title: 'Figurină mare – Turtă dulce (10cm)', title_ru: 'Большая фигурка – Пряник (10см)', title_en: 'Big figurine – Gingerbread (10cm)', image_url: 'assets/products/big-gingerbread.jpg', icon: '🍪', theme: 1 },
+            { id: 'item_25_2', price: 20, title: 'Figurină mare – Monstruleț (10cm)', title_ru: 'Большая фигурка – Монстрик (10см)', title_en: 'Big figurine – Monster (10cm)', image_url: 'assets/products/big-monster.jpg', icon: '👾', theme: 0 },
+            { id: 'item_25_3', price: 20, title: 'Figurină mare – Pisică (10cm)', title_ru: 'Большая фигурка – Котик (10см)', title_en: 'Big figurine – Cat (10cm)', image_url: 'assets/products/big-cat.jpg', icon: '🐱', theme: 4 },
+            { id: 'item_25_4', price: 20, title: 'Figurină mare – Robot TAK (10cm)', title_ru: 'Большая фигурка – Робот TAK (10см)', title_en: 'Big figurine – TAK Robot (10cm)', image_url: 'assets/products/big-robot.jpg', icon: '🤖', theme: 3 },
 
-            // 20 TC — Torba Sport TAK / IQ Puzzle [hidden]
-            { id: 'item_20_1', price: 20, title: 'Torba Sport TAK', image_url: 'assets/products/torba-sport-tak.jpg', icon: '🎒', theme: 0, hidden: true },
-            { id: 'item_20_2', price: 20, title: 'IQ Puzzle', image_url: 'assets/products/iq-puzzle.png', icon: '🧩', theme: 1, hidden: true },
-
-            // 25 TC — Figurină mare (10cm)
-            { id: 'item_25_1', price: 25, title: 'Figurină mare – Turtă dulce (10cm)', image_url: 'assets/products/big-gingerbread.jpg', icon: '🍪', theme: 1 },
-            { id: 'item_25_2', price: 25, title: 'Figurină mare – Monstruleț (10cm)', image_url: 'assets/products/big-monster.jpg', icon: '👾', theme: 0 },
-            { id: 'item_25_3', price: 25, title: 'Figurină mare – Pisică (10cm)', image_url: 'assets/products/big-cat.jpg', icon: '🐱', theme: 4 },
-            { id: 'item_25_4', price: 25, title: 'Figurină mare – Robot TAK (10cm)', image_url: 'assets/products/big-robot.jpg', icon: '🤖', theme: 3 },
-
-            // 4 Mystery cards (?? TC)
-            { id: 'item_mystery_1', price: 1001, price_label: '??', title: 'Urmează...', image_url: 'assets/products/coming-soon.jpg', icon: '❓', theme: 0 },
-            { id: 'item_mystery_2', price: 1002, price_label: '??', title: 'Urmează...', image_url: 'assets/products/coming-soon.jpg', icon: '❓', theme: 2 },
-            { id: 'item_mystery_3', price: 1003, price_label: '??', title: 'Urmează...', image_url: 'assets/products/coming-soon.jpg', icon: '❓', theme: 3 },
-            { id: 'item_mystery_4', price: 1004, price_label: '??', title: 'Urmează...', image_url: 'assets/products/coming-soon.jpg', icon: '❓', theme: 1 }
+            // 4 Mystery cards (??)
+            { id: 'item_mystery_1', price: 1001, price_label: '??', title: 'Urmează...', title_ru: 'Скоро...', title_en: 'Coming soon...', image_url: 'assets/products/coming-soon.jpg', icon: '❓', theme: 0 },
+            { id: 'item_mystery_2', price: 1002, price_label: '??', title: 'Urmează...', title_ru: 'Скоро...', title_en: 'Coming soon...', image_url: 'assets/products/coming-soon.jpg', icon: '❓', theme: 2 },
+            { id: 'item_mystery_3', price: 1003, price_label: '??', title: 'Urmează...', title_ru: 'Скоро...', title_en: 'Coming soon...', image_url: 'assets/products/coming-soon.jpg', icon: '❓', theme: 3 },
+            { id: 'item_mystery_4', price: 1004, price_label: '??', title: 'Urmează...', title_ru: 'Скоро...', title_en: 'Coming soon...', image_url: 'assets/products/coming-soon.jpg', icon: '❓', theme: 1 }
         ];
+    }
+
+    getLocalizedTitle(item) {
+        if (!item) return '';
+        if (this.lang === 'ru' && item.title_ru) return item.title_ru;
+        if (this.lang === 'en' && item.title_en) return item.title_en;
+        return item.title || '';
+    }
+
+    setupLanguageSwitcher() {
+        const switcher = document.getElementById('lang-switcher');
+        if (!switcher) return;
+        switcher.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const lang = btn.dataset.lang;
+                if (lang && I18N[lang] && lang !== this.lang) {
+                    this.setLanguage(lang);
+                }
+            });
+        });
+    }
+
+    setLanguage(lang) {
+        if (!I18N[lang]) return;
+        this.lang = lang;
+        try {
+            localStorage.setItem(LANG_STORAGE_KEY, lang);
+        } catch {
+            // Ignore
+        }
+        this.applyLanguage(true);
+    }
+
+    applyLanguage(rerenderGallery = true) {
+        const dict = I18N[this.lang] || I18N.ro;
+        document.documentElement.lang = this.lang;
+
+        // Update switcher active state
+        document.querySelectorAll('#lang-switcher .lang-btn').forEach(btn => {
+            const active = btn.dataset.lang === this.lang;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        // Update floating button & modal header
+        const fabLabel = document.getElementById('fab-help-label');
+        if (fabLabel) fabLabel.textContent = dict.fabLabel;
+
+        const modalTitle = document.getElementById('tak-modal-title');
+        if (modalTitle) modalTitle.textContent = dict.modalTitle;
+
+        const modalSubtitle = document.getElementById('tak-modal-subtitle');
+        if (modalSubtitle) modalSubtitle.textContent = dict.modalSubtitle;
+
+        const closeBtn = document.getElementById('tak-modal-close');
+        if (closeBtn) closeBtn.setAttribute('aria-label', dict.closeAria);
+
+        // Render localized steps + notice + FAQ inside modal body
+        const modalBody = document.getElementById('tak-modal-body');
+        if (modalBody) {
+            const stepsHtml = dict.steps.map((s, idx) => `
+                <li>
+                    <span class="step-num">${idx + 1}</span>
+                    <div>
+                        <strong>${this.escapeHtml(s.title)}</strong>
+                        <p>${this.escapeHtml(s.body)}</p>
+                    </div>
+                </li>
+            `).join('');
+
+            const faqHtml = dict.faq.map((f, idx) => `
+                <details class="tak-faq-item"${idx === 0 ? ' open' : ''}>
+                    <summary>${this.escapeHtml(f.q)}</summary>
+                    <p>${this.escapeHtml(f.a)}</p>
+                </details>
+            `).join('');
+
+            modalBody.innerHTML = `
+                <ol class="tak-steps">${stepsHtml}</ol>
+                <div class="tak-rule-notice">
+                    <strong>${this.escapeHtml(dict.noticePrefix)}</strong> ${this.escapeHtml(dict.noticeText)}
+                </div>
+                <h3 class="tak-faq-heading">${this.escapeHtml(dict.faqHeading)}</h3>
+                <div class="tak-faq-list">${faqHtml}</div>
+            `;
+        }
+
+        if (rerenderGallery && this.products.length > 0) {
+            this.renderGallery();
+        }
     }
 
     async loadProducts() {
@@ -164,6 +406,8 @@ class ShopTak {
                 this.products = res.items.map((item, idx) => ({
                     id: item.id,
                     title: item.title || '',
+                    title_ru: item.title_ru || '',
+                    title_en: item.title_en || '',
                     price: Number(item.price),
                     price_label: item.price_label || '',
                     hidden: Boolean(item.hidden),
@@ -189,6 +433,8 @@ class ShopTak {
                     this.products = parsed.map((item, idx) => ({
                         id: item.id || ('item_' + Math.random().toString(36).substr(2, 6)),
                         title: item.title || '',
+                        title_ru: item.title_ru || '',
+                        title_en: item.title_en || '',
                         price: Number(item.price || 1),
                         price_label: item.price_label || '',
                         hidden: Boolean(item.hidden),
@@ -267,9 +513,11 @@ class ShopTak {
     }
 
     renderSlideMarkup(item, fallbackIdx) {
-        const safeTitle = this.escapeHtml(item.title);
+        const dict = I18N[this.lang] || I18N.ro;
+        const safeTitle = this.escapeHtml(this.getLocalizedTitle(item));
         const bg = PASTEL_THEMES[(typeof item.theme === 'number' ? item.theme : fallbackIdx) % PASTEL_THEMES.length];
         const icon = this.escapeHtml(item.icon || '🎁');
+        const photoSoon = this.escapeHtml(dict.photoSoon);
 
         if (item.image_url) {
             const imgSrc = this.escapeHtml(this.versionedAssetUrl(item.image_url));
@@ -279,7 +527,7 @@ class ShopTak {
                          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                     <div class="slide-placeholder" style="display: none; background: ${bg};">
                         <div class="slide-placeholder-icon">${icon}</div>
-                        <span class="slide-placeholder-label">Poză în curând</span>
+                        <span class="slide-placeholder-label">${photoSoon}</span>
                     </div>
                 </div>
             `;
@@ -289,7 +537,7 @@ class ShopTak {
             <div class="carousel-slide">
                 <div class="slide-placeholder" style="background: ${bg};">
                     <div class="slide-placeholder-icon">${icon}</div>
-                    <span class="slide-placeholder-label">Poză în curând</span>
+                    <span class="slide-placeholder-label">${photoSoon}</span>
                 </div>
             </div>
         `;
@@ -301,6 +549,7 @@ class ShopTak {
 
         this.clearCarousels();
         const groups = this.groupProductsByPrice();
+        const dict = I18N[this.lang] || I18N.ro;
 
         grid.innerHTML = groups.map((group, groupIdx) => {
             const items = group.items;
@@ -312,18 +561,18 @@ class ShopTak {
                 (hasMultiple ? this.renderSlideMarkup(firstItem, groupIdx) : '');
 
             const dotsHtml = hasMultiple ? `
-                <div class="carousel-dots" role="tablist" aria-label="Produse la ${group.price} TC">
+                <div class="carousel-dots" role="tablist" aria-label="${this.escapeHtml(group.priceLabel)}">
                     ${items.map((it, sIdx) => `
-                        <button type="button" class="carousel-dot${sIdx === 0 ? ' active' : ''}" data-slide="${sIdx}" aria-label="${this.escapeHtml(it.title || `Produs ${sIdx + 1}`)}" aria-selected="${sIdx === 0 ? 'true' : 'false'}"></button>
+                        <button type="button" class="carousel-dot${sIdx === 0 ? ' active' : ''}" data-slide="${sIdx}" aria-label="${this.escapeHtml(this.getLocalizedTitle(it) || `#${sIdx + 1}`)}" aria-selected="${sIdx === 0 ? 'true' : 'false'}"></button>
                     `).join('')}
                 </div>
             ` : '';
 
             const navHtml = hasMultiple ? `
-                <button type="button" class="carousel-nav carousel-prev" aria-label="Produsul anterior">
+                <button type="button" class="carousel-nav carousel-prev" aria-label="${this.escapeHtml(dict.prevAria)}">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
                 </button>
-                <button type="button" class="carousel-nav carousel-next" aria-label="Produsul următor">
+                <button type="button" class="carousel-nav carousel-next" aria-label="${this.escapeHtml(dict.nextAria)}">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
                 </button>
             ` : '';
@@ -339,7 +588,7 @@ class ShopTak {
                     </div>
                     <div class="card-footer">
                         <div class="card-title-wrap">
-                            <span class="card-title">${this.escapeHtml(firstItem.title || `${group.priceLabel} TC`)}</span>
+                            <span class="card-title">${this.escapeHtml(this.getLocalizedTitle(firstItem) || group.priceLabel)}</span>
                         </div>
                         <span class="card-price">
                             <svg class="coin-icon" viewBox="0 0 16 16" aria-hidden="true">
@@ -402,7 +651,7 @@ class ShopTak {
 
         const updateTitle = (logicalIdx) => {
             if (!titleEl) return;
-            const nextText = items[logicalIdx]?.title || '';
+            const nextText = this.getLocalizedTitle(items[logicalIdx]);
             if (titleEl.textContent === nextText) return;
             clearTimeout(titleTimerId);
             titleEl.classList.add('is-updating');
@@ -780,6 +1029,8 @@ class ShopTak {
         this.switchTab('tab-edit');
         const idInput = document.getElementById('edit-id');
         const titleInput = document.getElementById('edit-title');
+        const titleRuInput = document.getElementById('edit-title-ru');
+        const titleEnInput = document.getElementById('edit-title-en');
         const priceInput = document.getElementById('edit-price');
 
         if (id) {
@@ -787,6 +1038,8 @@ class ShopTak {
             if (!p) return;
             idInput.value = p.id;
             if (titleInput) titleInput.value = p.title || '';
+            if (titleRuInput) titleRuInput.value = p.title_ru || '';
+            if (titleEnInput) titleEnInput.value = p.title_en || '';
             priceInput.value = p.price;
             if (p.image_url) {
                 this.setImageData(p.image_url);
@@ -796,6 +1049,8 @@ class ShopTak {
         } else {
             idInput.value = '';
             if (titleInput) titleInput.value = '';
+            if (titleRuInput) titleRuInput.value = '';
+            if (titleEnInput) titleEnInput.value = '';
             priceInput.value = '1';
             this.clearImagePreview();
         }
@@ -829,6 +1084,8 @@ class ShopTak {
     async saveProduct() {
         const id = document.getElementById('edit-id').value;
         const title = (document.getElementById('edit-title')?.value || '').trim();
+        const titleRu = (document.getElementById('edit-title-ru')?.value || '').trim();
+        const titleEn = (document.getElementById('edit-title-en')?.value || '').trim();
         const price = parseInt(document.getElementById('edit-price').value || '1', 10);
         const imageUrl = document.getElementById('edit-image-url').value.trim();
 
@@ -839,6 +1096,8 @@ class ShopTak {
 
         const formData = new FormData();
         formData.append('title', title || `${price} TC Item`);
+        formData.append('title_ru', titleRu);
+        formData.append('title_en', titleEn);
         formData.append('price', price);
 
         if (fileBlob) {
@@ -882,6 +1141,8 @@ class ShopTak {
         const productObj = {
             id: finalId,
             title: title || `${price} TC Item`,
+            title_ru: titleRu,
+            title_en: titleEn,
             price,
             image_url: finalImageUrl,
             icon: existing?.icon || '🎁',
