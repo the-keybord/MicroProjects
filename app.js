@@ -357,7 +357,7 @@ class ShopTak {
                                 <circle cx="8" cy="8" r="5.5" fill="url(#tc-face-${groupIdx})" stroke="#fef3c7" stroke-width="0.7" stroke-opacity="0.85"/>
                                 <ellipse cx="6.2" cy="5.8" rx="1.6" ry="0.9" transform="rotate(-30 6.2 5.8)" fill="#ffffff" fill-opacity="0.65"/>
                             </svg>
-                            <span>${this.escapeHtml(group.priceLabel)} TC</span>
+                            <span>${this.escapeHtml(group.priceLabel)}</span>
                         </span>
                     </div>
                 </article>
