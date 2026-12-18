@@ -4,7 +4,7 @@
  * with permanent product names and randomized staggered slide delays.
  */
 
-const STORAGE_KEY = 'shoptak_carousel_prods_v13';
+const STORAGE_KEY = 'shoptak_carousel_prods_v16';
 const LANG_STORAGE_KEY = 'takshop_lang';
 
 const I18N = {
@@ -280,6 +280,9 @@ class ShopTak {
             { id: 'item_2_4', price: 2, title: 'Mini figurină – Brăduț (~2cm)', title_ru: 'Мини-фигурка – Ёлочка (~2см)', title_en: 'Mini figurine – Mini Tree (~2cm)', image_url: 'assets/products/mini-tree.jpg', icon: '🎄', theme: 5 },
             { id: 'item_2_5', price: 2, title: 'Mini figurină – Robot TAK (~2cm)', title_ru: 'Мини-фигурка – Робот TAK (~2см)', title_en: 'Mini figurine – TAK Robot (~2cm)', image_url: 'assets/products/mini-robot.jpg', icon: '🤖', theme: 4 },
 
+            // 3 TC — Șopârlă (7cm)
+            { id: 'item_3_1', price: 3, title: 'Șopârlă (7cm)', title_ru: 'Ящерица (7см)', title_en: 'Lizard (7cm)', image_url: 'assets/products/soparla-7cm.jpg', icon: '🦎', theme: 5 },
+
             // 10 TC — Clickers & Helix Tree
             { id: 'item_10_robot', price: 10, title: 'Robot Clicker (5cm)', title_ru: 'Робот-кликер (5см)', title_en: 'Robot Clicker (5cm)', image_url: 'assets/products/robot.jpg', icon: '🤖', theme: 0 },
             { id: 'item_10_cat', price: 10, title: 'Cat Clicker (5cm)', title_ru: 'Котик-кликер (5см)', title_en: 'Cat Clicker (5cm)', image_url: 'assets/products/cat-clicker.jpg', icon: '🐱', theme: 4 },
@@ -292,13 +295,19 @@ class ShopTak {
             { id: 'item_15_3', price: 15, title: 'Șopârlă articulată (20cm)', title_ru: 'Подвижная ящерица (20см)', title_en: 'Articulated Lizard (20cm)', image_url: 'assets/products/articulated-lizard.jpg', icon: '🦎', theme: 1, reference_url: 'https://www.printables.com/@kumss_2119508/models', hidden: true },
             { id: 'item_15_4', price: 15, title: 'Crocodil articulat (20cm)', title_ru: 'Подвижный крокодил (20см)', title_en: 'Articulated Crocodile (20cm)', image_url: 'assets/products/articulated-crocodile.jpg', icon: '🐊', theme: 5, reference_url: 'https://www.printables.com/@kumss_2119508/models', hidden: true },
 
-            // 20 TC — Torba Sport TAK / IQ Puzzle [hidden] + Big Figurines (10cm)
-            { id: 'item_20_1', price: 20, title: 'Torba Sport TAK', title_ru: 'Спортивная сумка TAK', title_en: 'TAK Sport Bag', image_url: 'assets/products/torba-sport-tak.jpg', icon: '🎒', theme: 0, hidden: true },
+            // 20 TC — IQ Puzzle [hidden] + Big Figurines (10cm)
             { id: 'item_20_2', price: 20, title: 'IQ Puzzle', title_ru: 'IQ-головоломка', title_en: 'IQ Puzzle', image_url: 'assets/products/iq-puzzle.png', icon: '🧩', theme: 1, hidden: true },
             { id: 'item_25_1', price: 20, title: 'Figurină mare – Turtă dulce (10cm)', title_ru: 'Большая фигурка – Пряник (10см)', title_en: 'Big figurine – Gingerbread (10cm)', image_url: 'assets/products/big-gingerbread.jpg', icon: '🍪', theme: 1 },
             { id: 'item_25_2', price: 20, title: 'Figurină mare – Monstruleț (10cm)', title_ru: 'Большая фигурка – Монстрик (10см)', title_en: 'Big figurine – Monster (10cm)', image_url: 'assets/products/big-monster.jpg', icon: '👾', theme: 0 },
             { id: 'item_25_3', price: 20, title: 'Figurină mare – Pisică (10cm)', title_ru: 'Большая фигурка – Котик (10см)', title_en: 'Big figurine – Cat (10cm)', image_url: 'assets/products/big-cat.jpg', icon: '🐱', theme: 4 },
             { id: 'item_25_4', price: 20, title: 'Figurină mare – Robot TAK (10cm)', title_ru: 'Большая фигурка – Робот TAK (10см)', title_en: 'Big figurine – TAK Robot (10cm)', image_url: 'assets/products/big-robot.jpg', icon: '🤖', theme: 3 },
+
+            // 30 TC — Torba Sport TAK
+            { id: 'item_20_1', price: 30, title: 'Torba Sport TAK', title_ru: 'Спортивная сумка TAK', title_en: 'TAK Sport Bag', image_url: 'assets/products/torba-sport-tak.jpg', icon: '🎒', theme: 0 },
+
+            // 70 TC — Termos TAK / Cană termo TAK
+            { id: 'item_70_1', price: 70, title: 'Termos TAK', title_ru: 'Термос TAK', title_en: 'TAK Thermos', image_url: 'assets/products/termos-tak.jpg', icon: '🧴', theme: 0 },
+            { id: 'item_70_2', price: 70, title: 'Cană termo TAK', title_ru: 'Термокружка TAK', title_en: 'TAK Thermal Mug', image_url: 'assets/products/cana-tak.jpg', icon: '☕', theme: 2 },
 
             // 4 Mystery cards (??)
             { id: 'item_mystery_1', price: 1001, price_label: '??', title: 'Urmează...', title_ru: 'Скоро...', title_en: 'Coming soon...', image_url: 'assets/products/coming-soon.jpg', icon: '❓', theme: 0 },
